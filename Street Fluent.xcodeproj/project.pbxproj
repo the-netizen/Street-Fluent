@@ -8,11 +8,15 @@
 
 /* Begin PBXBuildFile section */
 		F3A38A3E2F8BB2B400C9182B /* Speech.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F3A38A3D2F8BB2B400C9182B /* Speech.framework */; };
+		F3F834892FEBE7B10020674E /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = F3F834882FEBE7B10020674E /* GoogleService-Info.plist */; };
+		F3F8348C2FEBEC170020674E /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = F3F8348B2FEBEC170020674E /* FirebaseFirestore */; };
+		F3F8348E2FEBEC170020674E /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = F3F8348D2FEBEC170020674E /* FirebaseStorage */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		F334067A2F3AFB3A006A8467 /* Street Fluent.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Street Fluent.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		F3A38A3D2F8BB2B400C9182B /* Speech.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Speech.framework; path = System/Library/Frameworks/Speech.framework; sourceTree = SDKROOT; };
+		F3F834882FEBE7B10020674E /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -29,6 +33,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				F3A38A3E2F8BB2B400C9182B /* Speech.framework in Frameworks */,
+				F3F8348C2FEBEC170020674E /* FirebaseFirestore in Frameworks */,
+				F3F8348E2FEBEC170020674E /* FirebaseStorage in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -38,6 +44,7 @@
 		F33406712F3AFB3A006A8467 = {
 			isa = PBXGroup;
 			children = (
+				F3F834882FEBE7B10020674E /* GoogleService-Info.plist */,
 				F334067C2F3AFB3A006A8467 /* Street Fluent */,
 				F3A38A3C2F8BB2B400C9182B /* Frameworks */,
 				F334067B2F3AFB3A006A8467 /* Products */,
@@ -80,6 +87,8 @@
 			);
 			name = "Street Fluent";
 			packageProductDependencies = (
+				F3F8348B2FEBEC170020674E /* FirebaseFirestore */,
+				F3F8348D2FEBEC170020674E /* FirebaseStorage */,
 			);
 			productName = "Street Fluent";
 			productReference = F334067A2F3AFB3A006A8467 /* Street Fluent.app */;
@@ -109,6 +118,9 @@
 			);
 			mainGroup = F33406712F3AFB3A006A8467;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				F3F8348A2FEBEC170020674E /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = F334067B2F3AFB3A006A8467 /* Products */;
 			projectDirPath = "";
@@ -124,6 +136,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F3F834892FEBE7B10020674E /* GoogleService-Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -267,7 +280,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = UR2GTWY975;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -302,7 +315,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = UR2GTWY975;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -353,6 +366,30 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		F3F8348A2FEBEC170020674E /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 12.15.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		F3F8348B2FEBEC170020674E /* FirebaseFirestore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F3F8348A2FEBEC170020674E /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFirestore;
+		};
+		F3F8348D2FEBEC170020674E /* FirebaseStorage */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F3F8348A2FEBEC170020674E /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseStorage;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = F33406722F3AFB3A006A8467 /* Project object */;
 }

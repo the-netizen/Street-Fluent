@@ -117,5 +117,5 @@ struct VideoDescriptionSheet: View {
 }
 
 #Preview {
-    VideoDescriptionSheet(video: SampleData.videos[0], startStreaming: .constant(true), videoToStream: .constant(nil))
+    VideoDescriptionSheet(video: PreviewData.sampleVideo, startStreaming: .constant(true), videoToStream: .constant(nil))
 }

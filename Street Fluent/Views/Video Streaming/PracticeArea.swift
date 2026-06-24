@@ -248,11 +248,11 @@ struct PracticeArea: View {
 }
 
 #Preview {
-    PracticeArea(viewModel: VideoViewModel(video: SampleData.videos[0]))
+    PracticeArea(viewModel: VideoViewModel(video: PreviewData.sampleVideo))
 }
 
 #Preview {
-    let vm = VideoViewModel(video: SampleData.videos[0])
+    let vm = VideoViewModel(video: PreviewData.sampleVideo)
     vm.currentDialogueScore = 85
     vm.recordingState = .finished
     vm.audioLevels = [0.3, 0.6, 0.8, 0.4, 0.9, 0.2, 0.7]

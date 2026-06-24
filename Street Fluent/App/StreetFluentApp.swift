@@ -1,8 +1,13 @@
 import SwiftUI
 import SwiftData
+import FirebaseCore
 
 @main
 struct StreetFluentApp: App {
+    init() {
+        FirebaseApp.configure() //set up firebase
+    }
+    
     var body: some Scene {
         WindowGroup {
             MainView()

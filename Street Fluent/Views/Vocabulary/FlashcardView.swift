@@ -272,3 +272,17 @@ struct FlashCard: View {
     return FlashcardView()
         .modelContainer(container)
 }
+
+#Preview("a FlashCard") {
+    let sample = Vocabulary(
+        id: "zh_ni3hao3",
+        word: "你好",
+        pinyin: "nǐ hǎo",
+        definitions: ["hello", "hi"],
+        level: .beginner
+    )
+    let bookmark = BookmarkedWords(from: sample)
+    return FlashCard(word: bookmark)
+        .padding()
+        .background(Color.jeans)
+}

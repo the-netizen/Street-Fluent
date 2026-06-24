@@ -26,13 +26,17 @@ struct MainView: View {
                 }
             }
             .background(Color(.bg).opacity(0.5))
+            .task {
+                // Fetches when app's main screen first appears
+                await VideoRepository.shared.fetchVideos()
+            }
             .toolbar{
                 ToolbarItem(placement: .topBarLeading) {
                     LanguagePickerButton(settings: settings)
                 }
-//                ToolbarItem(placement: .topBarTrailing) {
-//                    ProfileButton()
-//                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    ProfileButton()
+                }
             }
         }
     }

@@ -5,7 +5,7 @@ import SwiftData
 struct ScoreCardOverlay: View {
     var viewModel: VideoViewModel
     let video: Video
-    @Environment(\.modelContext) private var modelContext //save vid session when don
+    @Environment(\.modelContext) private var modelContext //save vid session when done
     @Environment(\.dismiss) private var dismiss // for navigation back
     
     var body: some View {
@@ -88,8 +88,7 @@ struct ScoreCardOverlay: View {
                 Button(action: {
                     viewModel.showScoreCard = false
                     //save the score to display on mainView
-                    saveSession()
-                    // Navigate back to main page
+                    viewModel.saveSession(in: modelContext)
                     dismiss()
                 }) {
                     Text("Done")
@@ -122,17 +121,6 @@ struct ScoreCardOverlay: View {
         default: .red
         }
     }
-    
-    private func saveSession() {
-        let session = VideoSession(
-            videoID: video.id,
-            videoTitle: video.title,
-            dialoguesAttempted: viewModel.perDialogueScores.count,
-            dialoguesTotal: video.dialogues.count,
-            avgScore: viewModel.overallScore
-        )
-        modelContext.insert(session)
-    }
 }//score card
 
 // Draws the top half of a circle left → right
@@ -156,12 +144,12 @@ private struct SemiCircleArc: Shape {
         Color.black.ignoresSafeArea()
         ScoreCardOverlay(
             viewModel: {
-                let vm = VideoViewModel(video: SampleData.videos[2])
+                let vm = VideoViewModel(video: PreviewData.sampleVideo)
                 vm.perDialogueScores = [0: 82, 1: 61, 2: 74]
                 vm.showScoreCard = true
                 return vm
             }(),
-            video: SampleData.videos[2]
+            video: PreviewData.sampleVideo
         )
     }
 }

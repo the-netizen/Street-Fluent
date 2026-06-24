@@ -52,7 +52,7 @@ struct WritingCanvas: View {
 #Preview {
     ZStack {
         Color.road
-        WritingCanvas(viewModel: VideoViewModel(video: SampleData.videos.first!))
+        WritingCanvas(viewModel: VideoViewModel(video: PreviewData.sampleVideo))
     }
     .frame(height: 300)
 }

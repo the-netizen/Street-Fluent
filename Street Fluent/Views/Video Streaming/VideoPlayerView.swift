@@ -10,16 +10,23 @@ struct VideoPlayerView: View {
             
             // Video player
             if let player = viewModel.player { //if vid clicked and vidPlayer is created
-                VideoPlayer(player: player) //from AVKit
-                    .aspectRatio(16/9, contentMode: .fit)
+                ZStack {
+                    VideoPlayer(player: player) //from AVKit
+                        .aspectRatio(16/9, contentMode: .fit)
+
+                    if viewModel.isBuffering {
+                        ProgressView()
+                            .tint(.white)
+                    }
+                }
             } else {
                 Rectangle()
-                    .fill(Color.gray.opacity(0.2))
+                    .fill(Color.black.opacity(0.85))
                     .aspectRatio(16/9, contentMode: .fit)
                     .overlay {
-                        Text("Video not found")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                        // show a spinner while loading
+                        ProgressView()
+                            .tint(.white)
                     }
             }
             Rectangle().fill(.primary).frame(height: 3)
@@ -94,5 +101,5 @@ struct VideoPlayerView: View {
 }
 
 #Preview {
-    VideoPlayerView(viewModel: VideoViewModel(video: SampleData.videos[2]))
+    VideoPlayerView(viewModel: VideoViewModel(video: PreviewData.sampleVideo))
 }

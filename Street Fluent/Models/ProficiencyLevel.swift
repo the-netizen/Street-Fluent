@@ -2,7 +2,7 @@ import Foundation
 
 enum ProficiencyLevel: String, Identifiable, CaseIterable, Codable{
     
-    var id: String {rawValue}    // why do i need this? aaaaa
+    var id: String {rawValue}
     
     case beginner = "beginner"
     case elementary = "elementary"

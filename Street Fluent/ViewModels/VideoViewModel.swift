@@ -1,13 +1,16 @@
 import Foundation
+import SwiftData
 import AVFoundation
 
 @Observable
 class VideoViewModel{
     let video: Video
     var player: AVPlayer?
+    var isBuffering = false // true while AVPlayer downloads enough to start playback
     var isVideoPaused = false
     var isPlaying = false
     var currentDialogueIndex = 0
+    private var isSeekingManually = false // true during skip/replay seeks, see updateDialogueForTime
     var mode: LearningMode = .speaking
     var recordingState: RecordingState = .idle
     
@@ -22,7 +25,7 @@ class VideoViewModel{
     
     var currentSubtitle = ""
     var currentTranslation = ""
-    var currentWords: [Vocabulary] = [] // whats this for?
+    var currentWords: [Vocabulary] = []
     var currentWordsIndex: Int = 0
     
     var selectedWord: Vocabulary? = nil //to show dictionary when word tapped
@@ -33,6 +36,7 @@ class VideoViewModel{
     
     private var boundaryObserver: Any?   // runs at each dialogue endpoint
     private var periodicObserver: Any?   // runs every 0.2s to update subtitles
+    private var statusObserver: NSKeyValueObservation? // tracks buffering state
     private var audioRecorder: AVAudioRecorder? //built-in recorder
     private var audioLevelsTimer: Timer? // checks audio levels after 0.05 sec
     private var audioRecordingURL: URL {
@@ -79,16 +83,26 @@ class VideoViewModel{
             print("⚠️ Video URL is empty for: \(video.title)")
             return
         } //if no video found, exit
-        
-        // Try .mov first, then .mp4
-        let url = Bundle.main.url(forResource: video.videoURL, withExtension: "mov") ??
-                  Bundle.main.url(forResource: video.videoURL, withExtension: "mp4")
-        guard let url else {
-            print("⚠️ Video not found: \(video.videoURL).mov or \(video.videoURL).mp4 — add it to your Xcode project")
+
+        // video.videoURL is now a full https:// Firebase Storage link,
+        // not a local bundle filename — so we build the URL directly
+        // instead of searching the app bundle for a .mov/.mp4 file.
+        guard let url = URL(string: video.videoURL) else {
+            print("⚠️ Invalid video URL: \(video.videoURL)")
             return
         }
 
-        player = AVPlayer(playerItem: AVPlayerItem(url: url))
+        let item = AVPlayerItem(url: url)
+        player = AVPlayer(playerItem: item)
+        isBuffering = true
+
+        // Watch playback readiness so the UI can show a spinner instead
+        // of a black screen while the video downloads enough to start.
+        statusObserver = item.observe(\.status, options: [.new]) { [weak self] item, _ in
+            DispatchQueue.main.async {
+                self?.isBuffering = (item.status != .readyToPlay)
+            }
+        }
         setupBoundaryObserver()
         setupPeriodicObserver()
         NotificationCenter.default.addObserver( //check when video finishes
@@ -161,7 +175,14 @@ class VideoViewModel{
         
         // move to next dialogues start time and resume playing
         if let next = currentDialogue {
+            // Pause the periodic observer's own index-tracking for this seek:
+            // we just set currentDialogueIndex ourselves above, so the observer
+            // doesn't need to (and shouldn't) recompute it from playback time
+            // right as we land near a boundary — that's what was causing the
+            // stale index after skip/replay.
+            isSeekingManually = true
             player?.seek(to: CMTime(seconds: next.startTime, preferredTimescale: 600)) { [weak self] _ in
+                self?.isSeekingManually = false
                 self?.play()
             }
         }
@@ -171,7 +192,9 @@ class VideoViewModel{
         guard let dialogue = currentDialogue else { return }
         isVideoPaused = false
         
+        isSeekingManually = true
         player?.seek(to: CMTime(seconds: dialogue.startTime, preferredTimescale: 600)) { [weak self] _ in
+            self?.isSeekingManually = false
             self?.play()
         }
     }
@@ -179,6 +202,11 @@ class VideoViewModel{
     
     //checks which dialogue we on at this time
     private func updateDialogueForTime(_ seconds: TimeInterval) {
+        // While we're mid-seek from skip/replay, currentDialogueIndex was
+        // already set explicitly by that action — don't let this periodic
+        // check override it based on a transient/in-between playback time.
+        if isSeekingManually { return }
+
         if isVideoPaused { //if video paused
             let atBoundary = video.dialogues.contains {
                 abs(seconds - $0.endTime) < 0.3
@@ -189,7 +217,7 @@ class VideoViewModel{
         for (index, dialogue) in video.dialogues.enumerated() {
             if seconds >= dialogue.startTime && seconds < dialogue.endTime {
                 if currentDialogueIndex != index {
-                    currentDialogueIndex = index 
+                    currentDialogueIndex = index
                     updateSubtitles()
                 }
                 return
@@ -219,6 +247,8 @@ class VideoViewModel{
     func cleanup() {
         if let boundaryObserver { player?.removeTimeObserver(boundaryObserver) }
         if let periodicObserver { player?.removeTimeObserver(periodicObserver) }
+        statusObserver?.invalidate()
+        statusObserver = nil
         NotificationCenter.default.removeObserver(self)
         player?.pause()
         player = nil
@@ -416,5 +446,43 @@ class VideoViewModel{
     func clearCanvas() {
         strokes = []
         currentStroke = []
+    }
+    
+    // Takes the modelContext as a parameter — the View hands it in.
+    func saveSession(in modelContext: ModelContext) {
+        let session = VideoSession(
+            videoID: video.id,
+            videoTitle: video.title,
+            dialoguesAttempted: perDialogueScores.count,
+            dialoguesTotal: video.dialogues.count,
+            avgScore: overallScore
+        )
+
+        // Find or create today's StudyRecord
+//        let calendar = Calendar.current
+        let startOfDay = Calendar.current.startOfDay(for: Date())
+        let endOfDay = Calendar.current.date(byAdding: .day, value: 1, to: startOfDay)!
+
+        let descriptor = FetchDescriptor<StudyRecord>(
+            predicate: #Predicate { $0.date >= startOfDay && $0.date < endOfDay }
+        )
+
+        let studyRecord: StudyRecord
+        if let existing = try? modelContext.fetch(descriptor).first {
+            studyRecord = existing //already has record
+        } else {
+            studyRecord = StudyRecord(date: startOfDay)
+            modelContext.insert(studyRecord)
+        }
+
+        studyRecord.sessions.append(session) //attach session to todays studyRecord
+        modelContext.insert(session) //add to model
+//        try? modelContext.save() just to make sure it really saves saves
+        do {
+            try modelContext.save()
+            print("✅ Session saved. Total sessions on record: \(studyRecord.sessions.count)")
+        } catch {
+            print("❌ Save failed: \(error)")
+        }
     }
 }

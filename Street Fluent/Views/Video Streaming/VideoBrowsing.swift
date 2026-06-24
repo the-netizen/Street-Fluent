@@ -6,10 +6,11 @@ struct VideoBrowsing: View {
     @State private var videoToStream: Video? = nil
     @State private var showStreaming = false
     private var settings = AppSettings.shared //to change videos based on language
+    private var repository = VideoRepository.shared
     //    @Environment(\.dismiss) private var dismiss
     
     var filteredVideos: [Video] {
-        SampleData.videos(for: selectedLevel)
+        repository.videos(for: selectedLevel)
             .filter { $0.language == settings.selectedLanguage }
     }
     
@@ -26,15 +27,30 @@ struct VideoBrowsing: View {
                 FilterView(selectedLevel: $selectedLevel, language: settings.selectedLanguage)
                     .padding(.horizontal)
                 
-                LazyVGrid(columns: columns, spacing: 20) {
-                    ForEach(filteredVideos) { video in
-                        VideoCard(video: video, style: .grid, showLevelBadge: selectedLevel == nil)
-                            .onTapGesture {
-                                selectedVideo = video
-                            }
+                if repository.isLoading {
+                    ProgressView()
+                        .padding(.top, 60)
+                } else if let errorMessage = repository.errorMessage {
+                    VStack(spacing: 8) {
+                        Text(errorMessage)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                        Button("Retry") {
+                            Task { await repository.fetchVideos() }
+                        }
                     }
-                }//vgrid
-                .padding(.horizontal, 16)
+                    .padding(.top, 60)
+                } else {
+                    LazyVGrid(columns: columns, spacing: 20) {
+                        ForEach(filteredVideos) { video in
+                            VideoCard(video: video, style: .grid, showLevelBadge: selectedLevel == nil)
+                                .onTapGesture {
+                                    selectedVideo = video
+                                }
+                        }
+                    }//vgrid
+                    .padding(.horizontal, 16)
+                }
             }//v
             .padding(.vertical, 20)
         }

@@ -3,6 +3,7 @@ import SwiftData
 
 struct DailyHistoryView: View {
     let selectedDate: Date
+    var repository = VideoRepository.shared
     
     @Query private var allSessions: [VideoSession]
     @State private var videoToStream: Video? = nil
@@ -15,8 +16,8 @@ struct DailyHistoryView: View {
         allSessions
             .filter { calendar.isDate($0.date, inSameDayAs: selectedDate) }
             .compactMap { session in
-                // Look up video by ID — silently drops session if video not found
-                guard let video = SampleData.video(for: session.videoID) else { return nil }
+                // Look up video by ID — now from the fetched Firestore list
+                guard let video = repository.video(for: session.videoID) else { return nil } //return if vid not found
                 return (session, video)
             }
     }
@@ -167,3 +168,4 @@ private struct SemiCircleArcSmall: Shape {
             .modelContainer(for: VideoSession.self, inMemory: true)
     }
 }
+

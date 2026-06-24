@@ -1,4 +1,3 @@
-
 import SwiftUI
 
 struct VideoStreaming: View {
@@ -47,5 +46,5 @@ struct VideoStreaming: View {
     }
 }
 #Preview {
-    VideoStreaming(video: SampleData.videos[2])
+    VideoStreaming(video: PreviewData.sampleVideo)
 }

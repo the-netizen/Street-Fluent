@@ -4,7 +4,7 @@ import SwiftData
 @Model
 class VideoSession {
     var id: UUID
-    var videoID: UUID
+    var videoID: String
     var videoTitle: String
     var date: Date
     var dialoguesAttempted: Int  //how many tries user did
@@ -15,7 +15,7 @@ class VideoSession {
             "\(dialoguesAttempted)/\(dialoguesTotal) dialogues • \(avgScore)%"
         }
     
-    init(videoID: UUID, videoTitle: String, dialoguesAttempted: Int,
+    init(videoID: String, videoTitle: String, dialoguesAttempted: Int,
          dialoguesTotal: Int, avgScore: Int) {
         self.id = UUID()
         self.videoID = videoID

@@ -5,14 +5,14 @@ struct ProfileButton: View {
     
     var body: some View {
         Menu {
-            Button {
-                //sign in
-            } label: {
-                Label("Sign in with Apple ID", systemImage: "apple.logo")
-            }
-            
-            Divider()
+//            Button {
+//                //sign in
+//            } label: {
+//                Label("Sign in with Apple ID", systemImage: "apple.logo")
+//            }
 //            
+//            Divider()
+////            
 //            Button {
 //                //sign out
 //            } label: {
@@ -20,7 +20,7 @@ struct ProfileButton: View {
 //            }
         } label: {
             Image(systemName: "person.crop.circle")
-                .font(.caption2)
+//                .font(.caption2)
                 .foregroundColor(.primary)
         }
         
