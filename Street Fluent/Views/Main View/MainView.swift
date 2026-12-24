@@ -5,8 +5,8 @@ struct MainView: View {
     private var settings = AppSettings.shared //shared app settings to store user pref
 
     var body: some View {
-        NavigationStack{
-            ScrollView{
+        // No NavigationStack here anymore — RootTabView gives each tab its own.
+        ScrollView{
                 VStack(spacing: 15){
                     Spacer()
                     
@@ -20,16 +20,13 @@ struct MainView: View {
                     
                     // FeaturedVideos
 //                    FeaturedVideos()
-                    VideoBrowsing()
+                    // VideoBrowsing moved to its own Videos tab (RootTabView)
                     
                     Spacer()
                 }
             }
             .background(Color(.bg).opacity(0.5))
-            .task {
-                // Fetches when app's main screen first appears
-                await VideoRepository.shared.fetchVideos()
-            }
+            // video fetch moved to RootTabView so every tab gets the data
             .toolbar{
                 ToolbarItem(placement: .topBarLeading) {
                     LanguagePickerButton(settings: settings)
@@ -38,10 +35,9 @@ struct MainView: View {
                     ProfileButton()
                 }
             }
-        }
     }
 }
 
 #Preview {
-    MainView()
+    NavigationStack { MainView() }
 }

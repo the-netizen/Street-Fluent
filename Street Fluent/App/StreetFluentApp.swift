@@ -10,7 +10,7 @@ struct StreetFluentApp: App {
     
     var body: some Scene {
         WindowGroup {
-            MainView()
+            RootTabView() // tab bar is now the root (Home / Videos / Vocabulary)
         }
         .modelContainer(for: [
             BookmarkedWords.self,
