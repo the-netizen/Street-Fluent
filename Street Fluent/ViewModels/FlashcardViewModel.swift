@@ -11,17 +11,22 @@ class FlashcardViewModel {
     }
 
     private(set) var queue: [Card] = []
+    /// Counts answered cards. Views use it to keep each card on a stable left/right side.
+    private(set) var reviewCount = 0
 
     /// Drops cards whose bookmark is gone, and refills when empty.
     func sync(with words: [BookmarkedWords]) {
         let savedIds = Set(words.map(\.wordId))
+        let before = queue.count
         queue.removeAll { !savedIds.contains($0.wordId) }
+        // counts like a review, so the cards behind keep their left/right side
+        reviewCount += before - queue.count
         refillIfEmpty(from: words)
     }
 
-    /// The top card and the one underneath it, matched to their words.
+    /// The top card and the three behind it, matched to their words.
     func visibleCards(from words: [BookmarkedWords]) -> [(card: Card, word: BookmarkedWords)] {
-        queue.prefix(2).compactMap { card in
+        queue.prefix(4).compactMap { card in
             guard let word = words.first(where: { $0.wordId == card.wordId }) else { return nil }
             return (card, word)
         }
@@ -33,6 +38,7 @@ class FlashcardViewModel {
             if known { word.markKnown() } else { word.markLearning() }
         }
         queue.removeAll { $0.id == card.id }
+        reviewCount += 1
         refillIfEmpty(from: words)
     }
 

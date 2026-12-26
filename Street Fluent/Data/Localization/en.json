@@ -49,5 +49,9 @@
     "a11y.streak": "Streak: %d days",
     "a11y.previousWeek": "Previous week",
     "a11y.nextWeek": "Next week",
-    "a11y.studied": ", studied"
+    "a11y.studied": ", studied",
+    "flashcard.removeTitle": "Remove this word?",
+    "flashcard.removeMessage": "It will be removed from your bookmarks and flashcards.",
+    "flashcard.removeConfirm": "Remove",
+    "flashcard.removeKeep": "Keep"
 }

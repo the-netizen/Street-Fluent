@@ -88,6 +88,10 @@ enum AppStrings {
     static var noWordsSaved: String  { L.string(for: "flashcard.noWordsSaved") }
     static var bookmarkHint: String  { L.string(for: "flashcard.bookmarkHint") }
     static var tapToReveal: String   { L.string(for: "flashcard.tapToReveal") }
+    static var removeBookmarkTitle: String   { L.string(for: "flashcard.removeTitle") }
+    static var removeBookmarkMessage: String { L.string(for: "flashcard.removeMessage") }
+    static var removeBookmarkConfirm: String { L.string(for: "flashcard.removeConfirm") }
+    static var removeBookmarkKeep: String    { L.string(for: "flashcard.removeKeep") }
     static var iKnowIt: String       { L.string(for: "flashcard.iKnowIt") }
     static var iForgotIt: String     { L.string(for: "flashcard.iForgotIt") }
     static var forgot: String        { L.string(for: "flashcard.forgot") }

@@ -9,6 +9,7 @@ import SwiftData
 struct RootTabView: View {
     @State private var router = AppRouter()      // owns the selected tab
     private var repository = VideoRepository.shared
+    private var popups = PopupCenter.shared
 
     var body: some View {
         // `selection` is bound to the router, so changing
@@ -38,6 +39,21 @@ struct RootTabView: View {
         // Share the router with every view below this point.
         // Child views read it with: @Environment(AppRouter.self) private var router
         .environment(router)
+        // App-wide popup: an overlay (not a sheet), so it fades in over the
+        // whole screen, tab bar included.
+        .overlay {
+            if let request = popups.confirmation {
+                ConfirmationPopup(
+                    title: request.title,
+                    message: request.message,
+                    confirmTitle: request.confirmTitle,
+                    cancelTitle: request.cancelTitle,
+                    onConfirm: { request.onConfirm(); popups.dismiss() },
+                    onCancel: { popups.dismiss() }
+                )
+                .transition(.opacity)
+            }
+        }
         // Fetch videos once at the app level, so both Home and Videos
         // have data no matter which tab the user opens first.
         .task {

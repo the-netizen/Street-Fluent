@@ -2,19 +2,20 @@ import SwiftUI
 import SwiftData
 
 /// Daily review: swipe right if you know the word, left if you forgot it.
-/// This file only draws and animates. FlashcardViewModel picks the cards.
 struct FlashcardView: View {
     @Query(sort: \BookmarkedWords.dateBookmarked, order: .reverse)
     private var allBookmarks: [BookmarkedWords]
+    @Environment(\.modelContext) private var modelContext
 
     @State private var viewModel = FlashcardViewModel()
     @State private var dragOffset: CGSize = .zero
     private var settings = AppSettings.shared
 
-    private let cardHeight: CGFloat = 186
+    private let cardWidth: CGFloat = 286
+    private let cardHeight: CGFloat = 220
     private let swipeThreshold: CGFloat = 100
+    private let peek: CGFloat = 40   // sideways shift per step behind the top card
 
-    // Only review words from the language chosen on Home
     private var words: [BookmarkedWords] {
         allBookmarks.filter { $0.belongs(to: settings.selectedLanguage) }
     }
@@ -32,38 +33,49 @@ struct FlashcardView: View {
                 cardStack
             }
         }
-        // Runs on first appear, and whenever a word is added, removed or the language changes
         .onChange(of: words.map(\.wordId), initial: true) {
-            viewModel.sync(with: words)
+            // animated so cards slide into place if a bookmark is deleted
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) {
+                viewModel.sync(with: words)
+            }
         }
     }
 
-    // ----- Cards
+    // MARK: - Card stack
 
     private var cardStack: some View {
         let cards = viewModel.visibleCards(from: words)
 
         return ZStack {
-            CardBehind(color: .cardBehind)
+            // Every card is a real FlashCard placed by its depth in the queue.
+            // Changing the queue just moves each card to its new slot, so one
+            // spring animation gives the sliding effect.
+            ForEach(Array(cards.enumerated()), id: \.element.card.id) { depth, item in
+                let isTop = depth == 0
+                // depth + reviewCount never changes for a card, so its side never flips
+                let side: CGFloat = (depth + viewModel.reviewCount) % 2 == 0 ? -1 : 1
 
-            // Reversed so the first card is drawn last, on top
-            ForEach(cards.reversed(), id: \.card.id) { card, word in
-                let isTop = card.id == cards.first?.card.id
-
-                FlashCard(word: word)
-                    .frame(width: 286, height: cardHeight)
-                    .offset(isTop ? dragOffset : .zero)
-                    .rotationEffect(isTop ? .degrees(Double(dragOffset.width) / 20) : .zero)
-                    .gesture(isTop ? swipeGesture(for: card) : nil)
+                FlashCard(word: item.word) { askToRemove(item.word) }
+                    .frame(width: cardWidth, height: cardHeight)
+                    // waiting cards are slightly dimmed, like the grey cards in the design
+                    .overlay(RoundedRectangle(cornerRadius: 20)
+                        .fill(Color.black.opacity(isTop ? 0 : 0.07)))
+                    .scaleEffect(isTop ? 1 : 0.92)
+                    .offset(x: isTop ? dragOffset.width : side * peek,
+                            y: isTop ? dragOffset.height : 0)
+                    .rotationEffect(.degrees(isTop ? Double(dragOffset.width) / 20 : 0))
+                    .opacity(depth >= 3 ? 0 : 1)        // 4th card only waits off-stage
                     .allowsHitTesting(isTop)
+                    .zIndex(-Double(depth))
+                    .transition(.identity)
+                    .gesture(swipeGesture(for: item.card), including: isTop ? .all : .none)
                     .accessibilityHidden(!isTop)
-                    // VoiceOver users can't swipe the card, so give them actions
-                    .accessibilityAction(named: AppStrings.iKnowIt) { finishSwipe(card, known: true) }
-                    .accessibilityAction(named: AppStrings.iForgotIt) { finishSwipe(card, known: false) }
+                    .accessibilityAction(named: AppStrings.iKnowIt) { if isTop { finishSwipe(item.card, known: true) } }
+                    .accessibilityAction(named: AppStrings.iForgotIt) { if isTop { finishSwipe(item.card, known: false) } }
             }
         }
         .frame(maxWidth: .infinity)
-        .frame(height: cardHeight)
+        .frame(height: cardHeight + 32)
         .overlay(alignment: .leading) {
             swipeHint(AppStrings.forgot, color: .red, amount: -dragOffset.width)
         }
@@ -87,14 +99,33 @@ struct FlashcardView: View {
             }
     }
 
-    /// Slide the card off screen first, then ask the view model for the next one.
     private func finishSwipe(_ card: FlashcardViewModel.Card, known: Bool) {
+        // 1) fly the top card off screen
         withAnimation(.easeOut(duration: 0.2)) {
             dragOffset = CGSize(width: known ? 500 : -500, height: 0)
         } completion: {
-            viewModel.review(card, known: known, words: words)
+            // 2) remove it and slide the next card into the centre in one spring
             dragOffset = .zero
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) {
+                viewModel.review(card, known: known, words: words)
+            }
         }
+    }
+
+    /// Asks first; the word is only deleted if the user confirms.
+    private func askToRemove(_ word: BookmarkedWords) {
+        PopupCenter.shared.confirm(ConfirmationRequest(
+            title: AppStrings.removeBookmarkTitle,
+            message: AppStrings.removeBookmarkMessage,
+            confirmTitle: AppStrings.removeBookmarkConfirm,
+            cancelTitle: AppStrings.removeBookmarkKeep,
+            onConfirm: { unbookmark(word) }
+        ))
+    }
+
+    /// Deleting the bookmark removes the word from the deck; sync() drops its card.
+    private func unbookmark(_ word: BookmarkedWords) {
+        withAnimation { modelContext.delete(word) }
     }
 
     private func swipeHint(_ text: String, color: Color, amount: CGFloat) -> some View {
@@ -104,70 +135,113 @@ struct FlashcardView: View {
             .padding(8)
             .background(color.opacity(0.15), in: .rect(cornerRadius: 8))
             .padding(.horizontal, 16)
-            .opacity(Double(max(0, amount - 20)) / 80) // fades in as you drag
+            .opacity(Double(max(0, amount - 20)) / 80)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }
 
-    // ----- Nothing saved yet
+    // MARK: - Empty state
 
     private var emptyState: some View {
         ZStack {
-            CardBehind(color: .slate)
+            ForEach(0..<2, id: \.self) { index in
+                RoundedRectangle(cornerRadius: 20)
+                    .fill(Color.cardBehind)
+                    .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.primary.opacity(0.1), lineWidth: 1))
+                    .frame(width: cardWidth, height: cardHeight - 16)
+                    .offset(x: (index == 0 ? -1 : 1) * peek, y: 4)
+                    .shadow(color: .black.opacity(0.08), radius: 1, y: 2)
+                    .zIndex(-Double(index))
+                    .accessibilityHidden(true)
+            }
 
-            VStack(spacing: 16) {
+            VStack(spacing: 4) {
+                HStack {
+                    SpeakerButton(action: {})
+                    Spacer()
+                    BookmarkButton(isBookmarked: false, action: {})
+                }
+
+                Spacer()
+
                 Text(AppStrings.noWordsSaved)
-                    .font(.title)
+                    .font(.title2.weight(.medium))
+
+                Divider()
+                    .padding(.horizontal, 24)
+
                 Text(AppStrings.bookmarkHint)
                     .font(.subheadline)
-                    .opacity(0.8)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+
+                Spacer()
             }
-            .multilineTextAlignment(.center)
-            .foregroundStyle(.white)
-            .padding(12)
-            .frame(width: 286)
-            .frame(minHeight: cardHeight)
-            .cardStyle(color: .jeans)
+            .padding(16)
+            .frame(width: cardWidth, height: cardHeight)
+            .background(Color.cardFront, in: .rect(cornerRadius: 20))
+            .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.primary.opacity(0.15), lineWidth: 1))
+            .shadow(color: .black.opacity(0.15), radius: 2, y: 3)
         }
         .frame(maxWidth: .infinity)
+        .frame(height: cardHeight + 32)
     }
 }
 
-/// The wider, shorter card peeking out on both sides.
-private struct CardBehind: View {
-    let color: Color
+// MARK: - Single flashcard
 
-    var body: some View {
-        Color.clear
-            .frame(width: 332, height: 154)
-            .cardStyle(color: color)
-            .accessibilityHidden(true)
-    }
-}
-
-private extension View {
-    /// Rounded background with a thin outline, shared by every card here.
-    func cardStyle(color: Color) -> some View {
-        self
-            .background(color, in: .rect(cornerRadius: 20))
-            .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.primary, lineWidth: 1))
-            .shadow(color: .black.opacity(0.15), radius: 2, y: 3)
-    }
-}
-
-/// One card. Tap to flip between the word and its meaning.
+/// Tap to flip between front (word only) and back (word + pinyin + definition).
+/// The word stays at the same vertical position on both sides.
 struct FlashCard: View {
     let word: BookmarkedWords
+    var onBookmarkTap: () -> Void = {}
     @State private var isFlipped = false
-    @ScaledMetric(relativeTo: .largeTitle) private var wordSize: CGFloat = 70 // grows with the user's text size
+    @ScaledMetric(relativeTo: .largeTitle) private var wordSize: CGFloat = 56
 
     var body: some View {
-        Group {
-            if isFlipped { back } else { front }
+        VStack(spacing: 0) {
+            HStack {
+                SpeakerButton { WordSpeaker.shared.speak(word.word) }
+                Spacer()
+                BookmarkButton(isBookmarked: true, action: onBookmarkTap)
+            }
+
+            Spacer()
+
+            // Always reserve pinyin height so the word doesn't shift on flip
+            Text(isFlipped && !word.pinyin.isEmpty ? word.pinyin : " ")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .opacity(isFlipped && !word.pinyin.isEmpty ? 1 : 0)
+
+            Text(word.word)
+                .font(.system(size: wordSize))
+                .lineLimit(1)
+                .minimumScaleFactor(0.3)
+
+            Divider()
+                .padding(.horizontal, 24)
+                .padding(.vertical, 4)
+
+            if isFlipped {
+                Text(word.definitions.joined(separator: "; "))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+            } else {
+                Text(AppStrings.tapToReveal)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+
+            Spacer()
         }
         .padding(16)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .cardStyle(color: .cardFront)
+        .background(Color.cardFront, in: .rect(cornerRadius: 20))
+        .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color(.label).opacity(0.85), lineWidth: 1))
+        .shadow(color: .black.opacity(0.15), radius: 2, y: 3)
         .contentShape(.rect(cornerRadius: 20))
         .onTapGesture {
             withAnimation(.spring(response: 0.4)) { isFlipped.toggle() }
@@ -175,40 +249,44 @@ struct FlashCard: View {
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }
+}
 
-    private var front: some View {
-        VStack(spacing: 8) {
-            Text(word.word)
-                .font(.system(size: wordSize))
-                .lineLimit(1)
-                .minimumScaleFactor(0.3) // long words shrink instead of being cut off
-            Text(AppStrings.tapToReveal)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+// MARK: - Reusable buttons
+
+/// Circle button with a speaker icon.
+struct SpeakerButton: View {
+    var action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "speaker.wave.2")
+                .font(.body)
+                .foregroundStyle(Color(.label))
+                .frame(width: 36, height: 36)
+                .background(Color(.systemGray5), in: Circle())
         }
+        .accessibilityLabel("Speak word")
     }
+}
 
-    private var back: some View {
-        VStack(spacing: 8) {
-            Text(word.word)
-                .font(.title)
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-            Text(word.pinyin)
-                .font(.title3)
-                .foregroundStyle(.secondary)
-            ScrollView {
-                VStack(spacing: 4) {
-                    ForEach(word.definitions, id: \.self) { Text($0) }
-                }
-                .frame(maxWidth: .infinity)
-            }
+/// Bookmark toggle button.
+struct BookmarkButton: View {
+    var isBookmarked: Bool
+    var action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: isBookmarked ? "bookmark.fill" : "bookmark")
+                .font(.body)
+                .foregroundStyle(Color(.label))
+                .frame(width: 36, height: 36)
         }
+        .accessibilityLabel("Bookmark")
+        .accessibilityAddTraits(isBookmarked ? .isSelected : [])
     }
 }
 
 #Preview("With words") {
-    // In-memory database, so the preview never touches real data
     let container = try! ModelContainer(
         for: BookmarkedWords.self,
         configurations: ModelConfiguration(isStoredInMemoryOnly: true)

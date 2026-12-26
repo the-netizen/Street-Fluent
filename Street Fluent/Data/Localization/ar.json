@@ -49,5 +49,9 @@
     "a11y.streak": "سلسلة: %d أيام",
     "a11y.previousWeek": "الأسبوع السابق",
     "a11y.nextWeek": "الأسبوع التالي",
-    "a11y.studied": ", تمت الدراسة"
+    "a11y.studied": ", تمت الدراسة",
+    "flashcard.removeTitle": "هل تريد إزالة هذه الكلمة؟",
+    "flashcard.removeMessage": "ستتم إزالتها من المفضلة والبطاقات.",
+    "flashcard.removeConfirm": "إزالة",
+    "flashcard.removeKeep": "إبقاء"
 }

@@ -49,5 +49,9 @@
     "a11y.streak": "连续学习：%d 天",
     "a11y.previousWeek": "上一周",
     "a11y.nextWeek": "下一周",
-    "a11y.studied": ", 已学习"
+    "a11y.studied": ", 已学习",
+    "flashcard.removeTitle": "要删除这个词吗？",
+    "flashcard.removeMessage": "它将从你的收藏和闪卡中移除。",
+    "flashcard.removeConfirm": "删除",
+    "flashcard.removeKeep": "保留"
 }

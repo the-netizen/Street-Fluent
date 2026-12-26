@@ -33,20 +33,20 @@ struct HomeVideoCard: View {
     }
 
     private var thumbnailArea: some View {
-        VStack(spacing: 6) {
-            VideoThumbnail(video: item.video)
-                .frame(width: 297, height: 138)
-                .clipShape(.rect(cornerRadius: 10))
-                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(.white.opacity(0.3), lineWidth: 2))
-                .overlay(alignment: .bottomTrailing) {
-                    durationBadge
-                }
-
-            progressOverlay
-                .frame(width: 297)
-        }
-        .padding(.top, 14)
-        .frame(maxWidth: .infinity)
+        VideoThumbnail(video: item.video)
+            .frame(width: 297, height: 138)
+            .clipShape(.rect(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(.white.opacity(0.3), lineWidth: 2))
+            .overlay(alignment: .bottomTrailing) {
+                durationBadge
+            }
+            .overlay(alignment: .bottom) {
+                progressOverlay
+                    .padding(.horizontal, 2)
+                    .padding(.bottom, 2)
+            }
+            .padding(.top, 14)
+            .frame(maxWidth: .infinity)
     }
 
     @ViewBuilder
