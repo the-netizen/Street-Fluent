@@ -70,7 +70,7 @@ struct HomeVideoCard: View {
                     Capsule()
                         .fill(Color.gray)
                     Capsule()
-                        .fill(Color.progressFill)
+                        .fill(Color.sage)
                         .frame(width: geo.size.width * fraction)
                 }
             }
