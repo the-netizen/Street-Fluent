@@ -2,7 +2,7 @@ import Foundation
 import FirebaseFirestore
 
 // This replaces SampleData as the source of truth for the video list.
-// One shared instance (.shared) so VideoBrowsing and FeaturedVideos both
+// One shared instance (.shared) so VideoBrowsing and HomeView both
 // read the SAME fetched list, instead of each hitting Firestore separately.
 @Observable
 class VideoRepository {
@@ -15,7 +15,7 @@ class VideoRepository {
     private init() {} // force everyone to use .shared
 
     /// Fetches all videos from the Firestore "videos" collection.
-    /// Call this once, e.g. from MainView's .task, on app launch.
+    /// Call this once, e.g. from RootTabView's .task, on app launch.
     func fetchVideos() async {
         isLoading = true
         errorMessage = nil

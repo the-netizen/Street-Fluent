@@ -86,8 +86,13 @@ class VideoViewModel {
     // True when there are strokes in the redo stack
     var canRedo: Bool { !redoStack.isEmpty }
 
-    init(video: Video) {
+    private let startIndex: Int   // dialogue to resume from
+
+    init(video: Video, startIndex: Int = 0) {
         self.video = video
+        // Fall back to the start if the saved position no longer exists
+        self.startIndex = video.dialogues.indices.contains(startIndex) ? startIndex : 0
+        self.currentDialogueIndex = self.startIndex
     }
 
     func setupPlayer() {
@@ -103,7 +108,7 @@ class VideoViewModel {
                 let wasBuffering = self?.isBuffering ?? false
                 self?.isBuffering = (item.status != .readyToPlay)
                 if wasBuffering, item.status == .readyToPlay {
-                    self?.play()
+                    self?.startFromSavedPosition()
                 }
             }
         }
@@ -114,6 +119,10 @@ class VideoViewModel {
                 if d.isFinite && d > 0 { self?.videoDuration = d }
             }
         }
+
+        // While we wait to jump to the saved dialogue, ignore the player's
+        // "time is 0:00" updates, or they would reset us to dialogue 0.
+        isSeekingManually = startIndex > 0
 
         setupBoundaryObserver()
         setupPeriodicObserver()
@@ -134,7 +143,7 @@ class VideoViewModel {
         ) { [weak self] _ in
             guard let self else { return }
             if !self.isVideoPaused {
-                self.showScoreCard = true
+                self.finishVideo()
             }
         }
 
@@ -177,6 +186,14 @@ class VideoViewModel {
         }
     }
 
+    private func startFromSavedPosition() {
+        if startIndex > 0 {
+            navigateToDialogue(at: startIndex) // seeks there, then plays
+        } else {
+            play()
+        }
+    }
+
     func play() {
         player?.play()
         isPlaying = true
@@ -204,10 +221,15 @@ class VideoViewModel {
         guard !isLastDialogue else {
             resetRecording()
             pause()
-            showScoreCard = true
+            finishVideo()
             return
         }
         navigateToDialogue(at: currentDialogueIndex + 1)
+    }
+
+    private func finishVideo() {
+        sessionComplete = true   // stays true after the score card closes
+        showScoreCard = true
     }
 
     func replayCurrentDialogue() {
@@ -378,6 +400,7 @@ class VideoViewModel {
     func restartVideo() {
         resetRecording()
         perDialogueScores = [:]
+        sessionComplete = false
         currentDialogueIndex = 0
         updateSubtitles()
         isSeekingManually = true
@@ -437,6 +460,33 @@ class VideoViewModel {
             clearCanvas()
         } else {
             goToPreviousDialogue()
+        }
+    }
+
+    /// Remembers where the user stopped. Creates the record the first time,
+    /// and updates the same record after that.
+    func saveProgress(in modelContext: ModelContext) {
+        // Opening a video and leaving right away doesn't count as watching it
+        guard currentDialogueIndex > 0 || sessionComplete || !perDialogueScores.isEmpty else { return }
+
+        let id = video.id
+        let descriptor = FetchDescriptor<VideoProgress>(predicate: #Predicate { $0.videoID == id })
+        let progress: VideoProgress
+        if let existing = try? modelContext.fetch(descriptor).first {
+            progress = existing
+        } else {
+            progress = VideoProgress(videoID: id)
+            modelContext.insert(progress)
+        }
+        progress.update(
+            dialogueIndex: currentDialogueIndex,
+            dialogueCount: video.dialogues.count,
+            isFinished: sessionComplete
+        )
+        do {
+            try modelContext.save()
+        } catch {
+            print("❌ Progress save failed: \(error)")
         }
     }
 

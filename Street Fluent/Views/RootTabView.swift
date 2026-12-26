@@ -16,7 +16,7 @@ struct RootTabView: View {
         TabView(selection: $router.selectedTab) {
 
             NavigationStack {
-                MainView()   // becomes the redesigned HomeView in step 2
+                HomeView()
             }
             .tabItem { Label("Home", systemImage: "house") }
             .tag(AppTab.home)
@@ -49,6 +49,7 @@ struct RootTabView: View {
 #Preview {
     RootTabView()
         // in-memory DB so @Query views (flashcards, history) work in previews
-        .modelContainer(for: [BookmarkedWords.self, StudyRecord.self, VideoSession.self],
+        .modelContainer(for: [BookmarkedWords.self, StudyRecord.self,
+                              VideoSession.self, VideoProgress.self],
                         inMemory: true)
 }

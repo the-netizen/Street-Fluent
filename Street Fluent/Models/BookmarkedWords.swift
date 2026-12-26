@@ -26,6 +26,11 @@ class BookmarkedWords {
         self.nextReviewDate = Date()
     }
     
+    // Word ids start with the language code, e.g. "zh_hao3"
+    func belongs(to language: TargetLanguage) -> Bool {
+        wordId.hasPrefix(language.rawValue + "_")
+    }
+    
     enum MasteryLevel: Int, Codable{ //int so we can compare 0 < 1 < 2
         case new = 0      // not reviewed - repeat in 1/3
         case learning = 1 // reviewed - repeat in 1/7

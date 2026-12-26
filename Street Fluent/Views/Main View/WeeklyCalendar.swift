@@ -1,175 +1,90 @@
 import SwiftUI
 
+/// Month title with arrows, and a row of seven days.
+/// Which week and day are showing is decided by HomeViewModel.
 struct WeeklyCalendarView: View {
-    @Binding var selectedDate: Date
-    @State private var weekOffset: Int = 0  // 0 = current, -1 = last week
-    
+    var viewModel: HomeViewModel
+    let studyDays: Set<Date>   // days that get a dot
+
     private let calendar = Calendar.current
-    private var weekDays: [Date] {
-        // Get start of the week
-        let referenceDate = calendar.date(byAdding: .weekOfYear, value: weekOffset, to: Date())!
-        //first day of week
-        let startOfWeek = calendar.dateInterval(of: .weekOfYear, for: referenceDate)!.start
-        
-        //array of 7 days
-        return (0..<7).compactMap { dayOffset in
-            calendar.date(byAdding: .day, value: dayOffset, to: startOfWeek)
-        }
-    }
-    
-    private var monthYearLabel: String {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "MMMM yyyy"
-        return formatter.string(from: weekDays[3]) //find month from mid of week
-    }
-    
+
     var body: some View {
-        VStack(spacing: 12) {
-            // Header
-            WeekHeader(
-                label: monthYearLabel,
-                weekOffset: $weekOffset
-            )
-            .padding(.bottom, 10)
-            
-            // Weekdays
-            WeekDaysRow(
-                weekDays: weekDays,
-                selectedDate: $selectedDate,
-                calendar: calendar
-            )
+        VStack(spacing: 8) {
+            header
+
+            HStack(spacing: 0) {
+                ForEach(viewModel.weekDays, id: \.self) { day in
+                    Button {
+                        viewModel.selectedDate = day
+                    } label: {
+                        DayCell(
+                            date: day,
+                            isSelected: calendar.isDate(day, inSameDayAs: viewModel.selectedDate),
+                            didStudy: studyDays.contains(calendar.startOfDay(for: day))
+                        )
+                        .frame(maxWidth: .infinity)
+                        .contentShape(.rect) // the whole column is tappable
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(day > Date()) // can't pick the future
+                }
+            }
         }
         .padding(.horizontal, 20)
-        .padding(.vertical, 16)
-        .background(.clear)
-        .cornerRadius(16)
-        .padding(.horizontal, 16)
     }
-}
 
-struct WeekHeader: View {
-    let label: String
-    @Binding var weekOffset: Int
-    
-    var body: some View {
+    private var header: some View {
         HStack {
-            Button {
-                weekOffset -= 1 // go to previous week
-            } label: {
-                Image(systemName: "chevron.left")
-                    .font(.caption)
-                    .fontWeight(.semibold)
+            Button { viewModel.showPreviousWeek() } label: {
+                Image(systemName: "chevron.backward").frame(width: 44, height: 44)
             }
-            
-            Spacer()
-            
-            Text(label)
-                .font(.subheadline)
-                .fontWeight(.semibold)
-            
-            Spacer()
-            
-            Button {
-                weekOffset += 1 // go to next week
-            } label: {
-                Image(systemName: "chevron.right")
-                    .font(.caption)
-                    .fontWeight(.semibold)
-            }
-            .disabled(weekOffset >= 0) // cant go to future
-            .foregroundStyle(weekOffset >= 0 ? .gray : .primary) //disabled btn is gray
-        }
-        .foregroundStyle(.primary)
-    }
-}
+            .accessibilityLabel("Previous week")
 
-struct WeekDaysRow: View {
-    let weekDays: [Date]
-    @Binding var selectedDate: Date
-    let calendar: Calendar
-    
-    var body: some View {
-        HStack(spacing: 0) {
-            ForEach(weekDays, id: \.self) { day in
-                DayCell(
-                    date: day,
-                    isSelected: calendar.isDate(day, inSameDayAs: selectedDate),
-                    isToday: calendar.isDateInToday(day),
-                    didStudy: false
-                )
-                .onTapGesture {
-                    selectedDate = day
-                }
-                
-                if day != weekDays.last {
-                    Spacer()
-                }
+            Spacer()
+            Text(viewModel.monthLabel)
+                .font(.title3.weight(.semibold))
+            Spacer()
+
+            Button { viewModel.showNextWeek() } label: {
+                Image(systemName: "chevron.forward").frame(width: 44, height: 44)
             }
+            .accessibilityLabel("Next week")
+            .disabled(!viewModel.canGoToNextWeek)
+            .opacity(viewModel.canGoToNextWeek ? 1 : 0.4)
         }
+        .buttonStyle(.plain)
+        .font(.subheadline)
     }
 }
 
 struct DayCell: View {
     let date: Date
     let isSelected: Bool
-    let isToday: Bool
     let didStudy: Bool
-    
-    private let calendar = Calendar.current
-    
-    private var dayLetter: String {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "EEEEE"  // Single letter
-        return formatter.string(from: date)
-    }
-    
-    private var dayNumber: String {
-        "\(calendar.component(.day, from: date))"
-    }
-    
-    private var isFuture: Bool {
-        date > Date()
-    }
-    
+
     var body: some View {
-        VStack(spacing: 4) {
-            // day name
-            Text(dayLetter)
-                .font(.caption2)
-                .foregroundStyle(isFuture ? .gray : .secondary)
-            
-            // day number
-            ZStack {
-                Circle()
-                    .fill(isSelected ? Color.tangerine : (didStudy ? Color.sage : Color.clear))
-                    .stroke(Color.primary, lineWidth: 1.5)
-                    .frame(width: 34, height: 34)
-                
-                // Today ring (when not selected)
-                if isToday && !isSelected {
-                    Circle()
-                        .stroke(Color.primary.opacity(0.3), lineWidth: 1.5)
-                        .frame(width: 34, height: 34)
-                }
-                
-                Text(dayNumber)
-                    .font(.subheadline)
-                    .fontWeight(isToday ? .bold : .regular)
-                    .foregroundStyle(
-                        isSelected ? .white : .primary,
-                        isFuture ? .black : .primary
-                    )
-            }
+        VStack(spacing: 6) {
+            Text(date.formatted(.dateTime.weekday(.narrow))) // S, M, T...
+                .font(.caption)
+
+            Text("\(Calendar.current.component(.day, from: date))")
+                .font(.callout)
+                .foregroundStyle(isSelected ? Color(.systemBackground) : Color.primary)
+                .frame(width: 34, height: 34)
+                .background(isSelected ? Color.road : Color.clear, in: .circle)
+
+            Capsule()
+                .fill(didStudy ? Color.sage : Color.clear)
+                .frame(width: 8, height: 5)
         }
-        .opacity(isFuture ? 0.5 : 1) // maybe i should disable future selection
+        .opacity(date > Date() ? 0.5 : 1)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(date.formatted(date: .complete, time: .omitted) + (didStudy ? ", studied" : ""))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 
 #Preview {
-    WeeklyCalendarView(selectedDate: .constant(Date()))
-        .padding()
+    WeeklyCalendarView(viewModel: HomeViewModel(),
+                       studyDays: [Calendar.current.startOfDay(for: Date())])
 }
-
-//#Preview{
-//    DayCell(date: Date(), isSelected: false, isToday: false, didStudy: true)
-//}

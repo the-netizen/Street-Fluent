@@ -1,12 +1,16 @@
 import SwiftUI
+import SwiftData
 
 struct VideoStreaming: View {
     let video: Video
     @State private var viewModel: VideoViewModel
+    @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
     
-    init(video: Video) {
+    /// `startIndex` is the dialogue to resume from (0 = the beginning)
+    init(video: Video, startIndex: Int = 0) {
         self.video = video
-        self._viewModel = State(initialValue: VideoViewModel(video: video))
+        self._viewModel = State(initialValue: VideoViewModel(video: video, startIndex: startIndex))
     }
     
     var body: some View {
@@ -42,7 +46,14 @@ struct VideoStreaming: View {
             }
         }//toolbar
         .onAppear { viewModel.setupPlayer() }
-        .onDisappear { viewModel.cleanup() } //wot?
+        .onDisappear {
+            viewModel.saveProgress(in: modelContext) // so Home can offer "Resume"
+            viewModel.cleanup()                      // stop the player and its observers
+        }
+        // Also save when the app goes to the background, in case it gets closed there
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background { viewModel.saveProgress(in: modelContext) }
+        }
     }
 }
 #Preview {

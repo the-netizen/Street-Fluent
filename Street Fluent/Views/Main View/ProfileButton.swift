@@ -1,32 +1,35 @@
 import SwiftUI
 
+/// Round button that opens the profile page.
 struct ProfileButton: View {
-    @State private var showMenu = false
-    
     var body: some View {
-        Menu {
-//            Button {
-//                //sign in
-//            } label: {
-//                Label("Sign in with Apple ID", systemImage: "apple.logo")
-//            }
-//            
-//            Divider()
-////            
-//            Button {
-//                //sign out
-//            } label: {
-//                Text("Sign out")
-//            }
+        NavigationLink {
+            ProfileView()
         } label: {
-            Image(systemName: "person.crop.circle")
-//                .font(.caption2)
-                .foregroundColor(.primary)
+            Image(systemName: "person.fill")
+                .font(.title3)
+                .foregroundStyle(Color.primary)
+                .frame(width: 44, height: 44)
+                .background(Color(.tertiarySystemFill), in: .circle)
         }
-        
+        .buttonStyle(.plain)
+        .accessibilityLabel("Profile")
+    }
+}
+
+/// Placeholder. The Figma "Profile" screen and app settings go here later.
+struct ProfileView: View {
+    var body: some View {
+        ContentUnavailableView(
+            "Profile is coming soon",
+            systemImage: "person.crop.circle",
+            description: Text("Your settings and achievements will live here.")
+        )
+        .navigationTitle("Profile")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
 #Preview {
-    ProfileButton()
+    NavigationStack { ProfileButton() }
 }

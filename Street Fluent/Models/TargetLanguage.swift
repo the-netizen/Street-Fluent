@@ -16,6 +16,14 @@ enum TargetLanguage: String, Identifiable, CaseIterable, Codable{
         }
     }
     
+    var displayName: String {
+        switch self {
+        case .chinese: return "Chinese"
+        case .english: return "English"
+        case .arabic:  return "Arabic"
+        }
+    }
+    
     var speechLocale: String {
         switch self {
         case .chinese: return "zh-CN"

@@ -2,36 +2,33 @@ import SwiftUI
 
 struct LanguagePickerButton: View {
     var settings: AppSettings
-    
+
     var body: some View {
         Menu {
-            ForEach(TargetLanguage.allCases){ language in
-            
-            // only chinese for now
-//            ForEach(TargetLanguage.allCases.filter { $0 == .chinese }) { language in
+            ForEach(TargetLanguage.allCases) { language in
                 Button {
                     settings.selectedLanguage = language
                 } label: {
-                    HStack {
-                        Text(language.flag)
-                        if settings.selectedLanguage == language {
-                            Image(systemName: "checkmark")
-                        }
+                    if settings.selectedLanguage == language {
+                        Label("\(language.flag) \(language.displayName)", systemImage: "checkmark")
+                    } else {
+                        Text("\(language.flag) \(language.displayName)")
                     }
                 }
-            }//language selection
-            
-        } label: {
-            // Flag
-            HStack(spacing: 2) {
-                Text(settings.selectedLanguage.flag)
-                    .font(.title2)
-                Image(systemName: "chevron.down")
-                    .font(.caption2)
-                    .fontWeight(.semibold)
-                    .foregroundColor(.primary)
             }
+        } label: {
+            HStack(spacing: 8) {
+                Text(settings.selectedLanguage.flag).font(.title3)
+                Image(systemName: "chevron.down")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .frame(minWidth: 79, minHeight: 42)
+            .background(Color.cardFront, in: .capsule)
+            .overlay(Capsule().stroke(Color.gray.opacity(0.6), lineWidth: 1))
+            .shadow(color: .black.opacity(0.1), radius: 2, y: 3)
         }
+        .accessibilityLabel("Language: \(settings.selectedLanguage.displayName)")
     }
 }
 
