@@ -10,7 +10,7 @@ struct VocabularyView: View {
             FlashcardView()
                 .padding(.top, 8)
         }
-        .navigationTitle("Vocabulary")
+        .navigationTitle(AppStrings.tabVocabulary)
     }
 }
 

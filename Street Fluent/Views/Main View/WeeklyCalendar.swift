@@ -38,7 +38,7 @@ struct WeeklyCalendarView: View {
             Button { viewModel.showPreviousWeek() } label: {
                 Image(systemName: "chevron.backward").frame(width: 44, height: 44)
             }
-            .accessibilityLabel("Previous week")
+            .accessibilityLabel(AppStrings.previousWeek)
 
             Spacer()
             Text(viewModel.monthLabel)
@@ -48,7 +48,7 @@ struct WeeklyCalendarView: View {
             Button { viewModel.showNextWeek() } label: {
                 Image(systemName: "chevron.forward").frame(width: 44, height: 44)
             }
-            .accessibilityLabel("Next week")
+            .accessibilityLabel(AppStrings.nextWeek)
             .disabled(!viewModel.canGoToNextWeek)
             .opacity(viewModel.canGoToNextWeek ? 1 : 0.4)
         }
@@ -79,7 +79,7 @@ struct DayCell: View {
         }
         .opacity(date > Date() ? 0.5 : 1)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(date.formatted(date: .complete, time: .omitted) + (didStudy ? ", studied" : ""))
+        .accessibilityLabel(date.formatted(date: .complete, time: .omitted) + (didStudy ? AppStrings.studied : ""))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

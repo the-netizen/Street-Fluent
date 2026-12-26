@@ -195,12 +195,7 @@ struct PracticeArea: View {
 
     private var feedbackText: String {
         guard let score = viewModel.currentDialogueScore else { return " " }
-        switch score {
-        case 80...100: return "Great work! Your pronunciation is strong. 🎉"
-        case 60...79:  return "Good effort! Keep practising to improve your tones."
-        case 40...59:  return "Your pronunciation could be better. Please try again."
-        default:       return "Don't give up! Listening and repeating is how you improve."
-        }
+        return AppStrings.pronunciationFeedback(score: score)
     }
 
     // ----- Writing area

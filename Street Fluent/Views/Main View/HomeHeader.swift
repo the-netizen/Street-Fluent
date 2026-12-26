@@ -20,7 +20,7 @@ struct HomeHeader: View {
 struct StreakBadge: View {
     let count: Int
 
-    private var fillColor: Color {
+    private var backgroundColor: Color {
         count > 0 ? Color.accentColor.opacity(0.3) : Color.primary.opacity(0.1)
     }
 
@@ -33,9 +33,9 @@ struct StreakBadge: View {
         .foregroundStyle(Color.accentColor)
         .padding(.horizontal, 14)
         .frame(minWidth: 73, minHeight: 40)
-        .background(fillColor, in: Capsule())
+        .background(backgroundColor, in: Capsule())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Streak: \(count) days")
+        .accessibilityLabel(AppStrings.streakLabel(count))
     }
 }
 

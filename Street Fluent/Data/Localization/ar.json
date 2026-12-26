@@ -1,0 +1,53 @@
+{
+    "tabs.home": "الرئيسية",
+    "tabs.videos": "فيديوهات",
+    "tabs.vocabulary": "المفردات",
+
+    "home.suggestedVideos": "فيديوهات مقترحة",
+    "home.continueWatching": "متابعة المشاهدة",
+    "home.today": "اليوم",
+    "home.yesterday": "أمس",
+    "home.videoCount.one": "فيديو واحد",
+    "home.videoCount.other": "%d فيديوهات",
+    "home.sentencesAndWords": "%d جمل · %d كلمات",
+    "home.noVideosYet": "لا توجد فيديوهات بهذه اللغة بعد.",
+    "home.noVideosOnDay": "لم تتم مشاهدة فيديوهات في هذا اليوم.",
+
+    "video.watch": "شاهد",
+    "video.resume": "استأنف",
+    "video.watchAgain": "شاهد مرة أخرى",
+    "video.start": "ابدأ",
+    "video.retry": "إعادة المحاولة",
+    "video.transcript": "النص",
+
+    "filter.all": "الكل",
+
+    "levels.beginner": "مبتدئ",
+    "levels.elementary": "أساسي",
+    "levels.intermediate": "متوسط",
+    "levels.advanced": "متقدم",
+
+    "score.dialoguesSpoken": "الحوارات المنطوقة",
+    "score.accuracy": "الدقة",
+    "score.tryAgain": "حاول مرة أخرى",
+    "score.done": "تم",
+
+    "speaking.feedback.excellent": "عمل رائع! نطقك قوي.",
+    "speaking.feedback.good": "جهد جيد! واصل التمرين لتحسين نطقك.",
+    "speaking.feedback.fair": "يمكن تحسين نطقك. حاول مرة أخرى.",
+    "speaking.feedback.needsWork": "لا تستسلم! الاستماع والتكرار هما طريقك للتحسن.",
+
+    "flashcard.dailyReview": "المراجعة اليومية",
+    "flashcard.noWordsSaved": "لا توجد كلمات محفوظة",
+    "flashcard.bookmarkHint": "ضع إشارة على كلمة أثناء مشاهدة فيديو لمراجعتها هنا",
+    "flashcard.tapToReveal": "اضغط للكشف",
+    "flashcard.iKnowIt": "أعرفها",
+    "flashcard.iForgotIt": "نسيتها",
+    "flashcard.forgot": "نسيت",
+    "flashcard.known": "أعرف",
+
+    "a11y.streak": "سلسلة: %d أيام",
+    "a11y.previousWeek": "الأسبوع السابق",
+    "a11y.nextWeek": "الأسبوع التالي",
+    "a11y.studied": ", تمت الدراسة"
+}

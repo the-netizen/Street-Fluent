@@ -84,7 +84,7 @@ struct DifficultyTag: View {
     let level: ProficiencyLevel
 
     var body: some View {
-        Text(level.displayName)
+        Text(AppStrings.levelName(level))
             .font(.caption2.weight(.medium))
             .foregroundStyle(.black.opacity(0.8))
             .padding(.horizontal, 10)

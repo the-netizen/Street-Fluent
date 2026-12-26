@@ -15,7 +15,7 @@ struct VideoDescriptionSheet: View {
                     .fontWeight(.bold)
                 Spacer()
                 // add number of new words later
-                Text(video.level.chineseDisplayName)
+                Text(AppStrings.levelName(video.level))
                     .font(.caption)
                     .fontWeight(.medium)
             }
@@ -56,7 +56,7 @@ struct VideoDescriptionSheet: View {
                     //transcript
                     if !video.dialogues.isEmpty {
                         VStack(alignment: .leading, spacing: 10) {
-                            Text("Transcript")
+                            Text(AppStrings.transcript)
                                 .font(.headline)
                                 .padding(.bottom, 20)
                             
@@ -94,7 +94,7 @@ struct VideoDescriptionSheet: View {
                         dismiss()
                     } label: {
                         HStack(spacing: 4) {
-                            Text("Start")
+                            Text(AppStrings.start)
                                 .fontWeight(.semibold)
                             Image(systemName: "chevron.right")
                         }

@@ -22,7 +22,7 @@ struct FlashcardView: View {
     var body: some View {
         VStack(spacing: 12) {
             SectionHeader(
-                title: "Daily review",
+                title: AppStrings.dailyReview,
                 detail: "\(viewModel.reviewedToday(in: words))/\(words.count)"
             )
 
@@ -58,17 +58,17 @@ struct FlashcardView: View {
                     .allowsHitTesting(isTop)
                     .accessibilityHidden(!isTop)
                     // VoiceOver users can't swipe the card, so give them actions
-                    .accessibilityAction(named: "I know it") { finishSwipe(card, known: true) }
-                    .accessibilityAction(named: "I forgot it") { finishSwipe(card, known: false) }
+                    .accessibilityAction(named: AppStrings.iKnowIt) { finishSwipe(card, known: true) }
+                    .accessibilityAction(named: AppStrings.iForgotIt) { finishSwipe(card, known: false) }
             }
         }
         .frame(maxWidth: .infinity)
         .frame(height: cardHeight)
         .overlay(alignment: .leading) {
-            swipeHint("Forgot", color: .red, amount: -dragOffset.width)
+            swipeHint(AppStrings.forgot, color: .red, amount: -dragOffset.width)
         }
         .overlay(alignment: .trailing) {
-            swipeHint("Known", color: .green, amount: dragOffset.width)
+            swipeHint(AppStrings.known, color: .green, amount: dragOffset.width)
         }
     }
 
@@ -116,9 +116,9 @@ struct FlashcardView: View {
             CardBehind(color: .slate)
 
             VStack(spacing: 16) {
-                Text("No words saved")
+                Text(AppStrings.noWordsSaved)
                     .font(.title)
-                Text("Bookmark a word while watching a video to review it here")
+                Text(AppStrings.bookmarkHint)
                     .font(.subheadline)
                     .opacity(0.8)
             }
@@ -182,7 +182,7 @@ struct FlashCard: View {
                 .font(.system(size: wordSize))
                 .lineLimit(1)
                 .minimumScaleFactor(0.3) // long words shrink instead of being cut off
-            Text("tap to reveal")
+            Text(AppStrings.tapToReveal)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }

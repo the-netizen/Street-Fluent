@@ -9,7 +9,8 @@ struct LanguagePickerButton: View {
                 Button {
                     settings.selectedLanguage = language
                 } label: {
-                    if settings.selectedLanguage == language {
+                    // In iOS menus, Label's systemImage appears on the trailing (right) side
+                    if language == settings.selectedLanguage {
                         Label("\(language.flag) \(language.displayName)", systemImage: "checkmark")
                     } else {
                         Text("\(language.flag) \(language.displayName)")

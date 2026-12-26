@@ -65,9 +65,9 @@ struct ScoreCardOverlay: View {
     private var statsSection: some View {
         VStack(spacing: 50) {
             VStack(spacing: 10) {
-                statRow(label: "Dialogues spoken",
+                statRow(label: AppStrings.dialoguesSpoken,
                         value: "\(viewModel.perDialogueScores.count)/\(video.dialogues.count)")
-                statRow(label: "Accuracy",
+                statRow(label: AppStrings.accuracy,
                         value: "\(viewModel.overallScore)%")
             }
             
@@ -76,7 +76,7 @@ struct ScoreCardOverlay: View {
                     viewModel.showScoreCard = false
                     viewModel.restartVideo()
                 }) {
-                    Text("Try again")
+                    Text(AppStrings.tryAgain)
                         .fontWeight(.semibold)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
@@ -91,7 +91,7 @@ struct ScoreCardOverlay: View {
                     viewModel.saveSession(in: modelContext)
                     dismiss()
                 }) {
-                    Text("Done")
+                    Text(AppStrings.done)
                         .fontWeight(.semibold)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)

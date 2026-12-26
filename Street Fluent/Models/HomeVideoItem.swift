@@ -30,14 +30,14 @@ struct HomeVideoItem: Identifiable {
 
     /// Always shows sentence and word counts, matching the Figma design.
     var detailText: String {
-        "\(video.dialogues.count) Sentences · \(video.wordCount) words"
+        AppStrings.sentencesAndWords(sentences: video.dialogues.count, words: video.wordCount)
     }
 
     var buttonTitle: String {
         switch status {
-        case .new: return "Watch"
-        case .inProgress: return "Resume"
-        case .finished: return "Watch again"
+        case .new: return AppStrings.watch
+        case .inProgress: return AppStrings.resume
+        case .finished: return AppStrings.watchAgain
         }
     }
 }

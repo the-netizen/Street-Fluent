@@ -1,0 +1,53 @@
+{
+    "tabs.home": "首页",
+    "tabs.videos": "视频",
+    "tabs.vocabulary": "词汇",
+
+    "home.suggestedVideos": "推荐视频",
+    "home.continueWatching": "继续观看",
+    "home.today": "今天",
+    "home.yesterday": "昨天",
+    "home.videoCount.one": "1 个视频",
+    "home.videoCount.other": "%d 个视频",
+    "home.sentencesAndWords": "%d 句子 · %d 词",
+    "home.noVideosYet": "该语言暂无视频。",
+    "home.noVideosOnDay": "当天未观看视频。",
+
+    "video.watch": "观看",
+    "video.resume": "继续",
+    "video.watchAgain": "重看",
+    "video.start": "开始",
+    "video.retry": "重试",
+    "video.transcript": "字幕",
+
+    "filter.all": "全部",
+
+    "levels.beginner": "HSK 1-2",
+    "levels.elementary": "HSK 3",
+    "levels.intermediate": "HSK 4",
+    "levels.advanced": "HSK 5-6",
+
+    "score.dialoguesSpoken": "已练习对话",
+    "score.accuracy": "准确率",
+    "score.tryAgain": "重试",
+    "score.done": "完成",
+
+    "speaking.feedback.excellent": "做得好！发音非常棒。",
+    "speaking.feedback.good": "不错！继续练习，提高声调。",
+    "speaking.feedback.fair": "发音还需加强，请再试一次。",
+    "speaking.feedback.needsWork": "别放弃！多听多读才能进步。",
+
+    "flashcard.dailyReview": "每日复习",
+    "flashcard.noWordsSaved": "未保存单词",
+    "flashcard.bookmarkHint": "观看视频时收藏单词，可在这里复习",
+    "flashcard.tapToReveal": "点击查看",
+    "flashcard.iKnowIt": "我认识",
+    "flashcard.iForgotIt": "我忘了",
+    "flashcard.forgot": "忘了",
+    "flashcard.known": "认识",
+
+    "a11y.streak": "连续学习：%d 天",
+    "a11y.previousWeek": "上一周",
+    "a11y.nextWeek": "下一周",
+    "a11y.studied": ", 已学习"
+}

@@ -24,7 +24,7 @@ struct VideoBrowsing: View {
         ScrollView {
             VStack(spacing: 20) {
                 //filtering at top
-                FilterView(selectedLevel: $selectedLevel, language: settings.selectedLanguage)
+                FilterView(selectedLevel: $selectedLevel)
                     .padding(.horizontal)
                 
                 if repository.isLoading {
@@ -35,7 +35,7 @@ struct VideoBrowsing: View {
                         Text(errorMessage)
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
-                        Button("Retry") {
+                        Button(AppStrings.retry) {
                             Task { await repository.fetchVideos() }
                         }
                     }
@@ -73,13 +73,12 @@ struct VideoBrowsing: View {
 
 struct FilterView: View {
     @Binding var selectedLevel: ProficiencyLevel?
-    var language: TargetLanguage
     
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 12) {
                 FilterOption(
-                    title: "All",
+                    title: AppStrings.all,
 //                    count: SampleData.videos.count,
                     isSelected: selectedLevel == nil
                 ) {
@@ -89,7 +88,7 @@ struct FilterView: View {
                 // Level buttons
                 ForEach(ProficiencyLevel.allCases) { level in
                     FilterOption(
-                        title: language == .chinese ? level.chineseDisplayName : level.displayName,
+                        title: AppStrings.levelName(level),
 //                        count: SampleData.videoCount(for: level),
                         isSelected: selectedLevel == level
                     ) {

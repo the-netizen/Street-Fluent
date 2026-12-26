@@ -1,0 +1,53 @@
+{
+    "tabs.home": "Home",
+    "tabs.videos": "Videos",
+    "tabs.vocabulary": "Vocabulary",
+
+    "home.suggestedVideos": "Suggested videos",
+    "home.continueWatching": "Continue watching",
+    "home.today": "Today",
+    "home.yesterday": "Yesterday",
+    "home.videoCount.one": "1 video",
+    "home.videoCount.other": "%d videos",
+    "home.sentencesAndWords": "%d Sentences · %d words",
+    "home.noVideosYet": "No videos in this language yet.",
+    "home.noVideosOnDay": "No videos watched on this day.",
+
+    "video.watch": "Watch",
+    "video.resume": "Resume",
+    "video.watchAgain": "Watch again",
+    "video.start": "Start",
+    "video.retry": "Retry",
+    "video.transcript": "Transcript",
+
+    "filter.all": "All",
+
+    "levels.beginner": "Beginner",
+    "levels.elementary": "Elementary",
+    "levels.intermediate": "Intermediate",
+    "levels.advanced": "Advanced",
+
+    "score.dialoguesSpoken": "Dialogues spoken",
+    "score.accuracy": "Accuracy",
+    "score.tryAgain": "Try again",
+    "score.done": "Done",
+
+    "speaking.feedback.excellent": "Great work! Your pronunciation is strong.",
+    "speaking.feedback.good": "Good effort! Keep practising to improve your tones.",
+    "speaking.feedback.fair": "Your pronunciation could be better. Please try again.",
+    "speaking.feedback.needsWork": "Don't give up! Listening and repeating is how you improve.",
+
+    "flashcard.dailyReview": "Daily review",
+    "flashcard.noWordsSaved": "No words saved",
+    "flashcard.bookmarkHint": "Bookmark a word while watching a video to review it here",
+    "flashcard.tapToReveal": "tap to reveal",
+    "flashcard.iKnowIt": "I know it",
+    "flashcard.iForgotIt": "I forgot it",
+    "flashcard.forgot": "Forgot",
+    "flashcard.known": "Known",
+
+    "a11y.streak": "Streak: %d days",
+    "a11y.previousWeek": "Previous week",
+    "a11y.nextWeek": "Next week",
+    "a11y.studied": ", studied"
+}

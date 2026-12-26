@@ -13,7 +13,7 @@ struct HomeVideoSection: View {
         VStack(spacing: 12) {
             SectionHeader(
                 title: data.title,
-                detail: data.items.count == 1 ? "1 video" : "\(data.items.count) videos"
+                detail: AppStrings.videoCount(data.items.count)
             )
 
             if !data.items.isEmpty {
@@ -23,7 +23,7 @@ struct HomeVideoSection: View {
             } else if let errorMessage {
                 VStack(spacing: 12) {
                     Text(errorMessage).foregroundStyle(.secondary)
-                    Button("Retry", action: onRetry)
+                    Button(AppStrings.retry, action: onRetry)
                 }
                 .font(.subheadline)
                 .frame(height: 220)

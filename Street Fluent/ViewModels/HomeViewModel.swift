@@ -46,9 +46,9 @@ class HomeViewModel {
             let featured = videos.filter { $0.isFeatured }
             let suggestions = featured.isEmpty ? videos : featured
             return HomeVideoSectionData(
-                title: "Suggested videos",
+                title: AppStrings.suggestedVideos,
                 items: suggestions.map { HomeVideoItem(video: $0, status: .new) },
-                emptyMessage: "No videos in this language yet."
+                emptyMessage: AppStrings.noVideosYet
             )
         }
 
@@ -57,7 +57,7 @@ class HomeViewModel {
         if watchedThatDay.isEmpty && calendar.isDateInToday(selectedDate) {
             let items = watched.map { item(for: $0, progress: progress) }
             return HomeVideoSectionData(
-                title: "Continue watching",
+                title: AppStrings.continueWatching,
                 items: items.filter { !isFinished($0) } + items.filter { isFinished($0) },
                 emptyMessage: ""
             )
@@ -66,13 +66,13 @@ class HomeViewModel {
         return HomeVideoSectionData(
             title: dayTitle,
             items: watchedThatDay.map { item(for: $0, progress: progress) },
-            emptyMessage: "No videos watched on this day."
+            emptyMessage: AppStrings.noVideosOnDay
         )
     }
 
     private var dayTitle: String {
-        if calendar.isDateInToday(selectedDate) { return "Today" }
-        if calendar.isDateInYesterday(selectedDate) { return "Yesterday" }
+        if calendar.isDateInToday(selectedDate) { return AppStrings.today }
+        if calendar.isDateInYesterday(selectedDate) { return AppStrings.yesterday }
         return selectedDate.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
     }
 

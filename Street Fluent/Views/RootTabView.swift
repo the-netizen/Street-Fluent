@@ -18,20 +18,20 @@ struct RootTabView: View {
             NavigationStack {
                 HomeView()
             }
-            .tabItem { Label("Home", systemImage: "house") }
+            .tabItem { Label(AppStrings.tabHome, systemImage: "house") }
             .tag(AppTab.home)
 
             NavigationStack {
-                VideoBrowsing()   // redesigned in step 3
-                    .navigationTitle("Videos")
+                VideoBrowsing()
+                    .navigationTitle(AppStrings.tabVideos)
             }
-            .tabItem { Label("Videos", systemImage: "movieclapper") }
+            .tabItem { Label(AppStrings.tabVideos, systemImage: "movieclapper") }
             .tag(AppTab.videos)
 
             NavigationStack {
-                VocabularyView()   // placeholder until step 8
+                VocabularyView()
             }
-            .tabItem { Label("Vocabulary", systemImage: "book.closed") }
+            .tabItem { Label(AppStrings.tabVocabulary, systemImage: "book.closed") }
             .tag(AppTab.vocabulary)
         }
         .tint(.primary)
