@@ -1,7 +1,11 @@
 import SwiftUI
+import SwiftData
+import PencilKit
 
 struct PracticeArea: View {
     var viewModel: VideoViewModel
+    @Environment(\.modelContext) private var modelContext
+    @State private var practiceCanvasView = PKCanvasView()
 
     var body: some View {
         VStack(spacing: 0) {
@@ -198,11 +202,10 @@ struct PracticeArea: View {
         return AppStrings.pronunciationFeedback(score: score)
     }
 
-    // ----- Writing area
+    // ----- Writing area (PencilKit)
 
     private var writingArea: some View {
         ZStack {
-            // Tracing guide behind the canvas
             if viewModel.showTracingGuide, let word = viewModel.currentWord {
                 GeometryReader { geo in
                     Text(word.word)
@@ -213,60 +216,33 @@ struct PracticeArea: View {
                 }
             }
 
-            WritingCanvas(viewModel: viewModel)
+            WritingCanvas(viewModel: viewModel, canvasView: $practiceCanvasView)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            // Canvas controls
             VStack {
                 HStack(alignment: .top) {
                     Spacer()
 
-                    // Eye toggle
                     Button { viewModel.showTracingGuide.toggle() } label: {
                         Image(systemName: viewModel.showTracingGuide ? "eye.slash" : "eye")
                             .foregroundStyle(Color(.systemBackground).opacity(0.75))
                     }
 
-                    // Undo last stroke
-                    Button { viewModel.undoStroke() } label: {
+                    Button { practiceCanvasView.undoManager?.undo() } label: {
                         Image(systemName: "arrow.uturn.backward")
-                            .foregroundStyle(
-                                viewModel.canUndo
-                                    ? Color(.systemBackground).opacity(0.75)
-                                    : Color(.systemBackground).opacity(0.25)
-                            )
+                            .foregroundStyle(Color(.systemBackground).opacity(0.75))
                     }
-                    .disabled(!viewModel.canUndo)
 
-                    // Redo
-                    Button { viewModel.redoStroke() } label: {
+                    Button { practiceCanvasView.undoManager?.redo() } label: {
                         Image(systemName: "arrow.uturn.forward")
-                            .foregroundStyle(
-                                viewModel.canRedo
-                                    ? Color(.systemBackground).opacity(0.75)
-                                    : Color(.systemBackground).opacity(0.25)
-                            )
+                            .foregroundStyle(Color(.systemBackground).opacity(0.75))
                     }
-                    .disabled(!viewModel.canRedo)
                 }
                 .font(.title3)
                 .padding(.horizontal, 10)
                 .padding(.top, 6)
 
                 Spacer()
-
-                // Clear all strokes — bottom-trailing, matches speaking reset position
-                HStack {
-                    Spacer()
-                    if viewModel.canUndo {
-                        Button { viewModel.clearCanvas() } label: {
-                            Image(systemName: "xmark.circle")
-                                .font(.title3)
-                                .foregroundStyle(Color(.systemBackground).opacity(0.75))
-                                .padding(10)
-                        }
-                    }
-                }
             }
         }
     }

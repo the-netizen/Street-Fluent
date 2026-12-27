@@ -26,6 +26,15 @@ enum ProficiencyLevel: String, Identifiable, CaseIterable, Codable{
         case .advanced:     return "HSK 5-6"
         }
     }
+
+    var cefrLabel: String {
+        switch self {
+        case .beginner:     return "A1"
+        case .elementary:   return "A2"
+        case .intermediate: return "B1"
+        case .advanced:     return "B2"
+        }
+    }
 }
 
 enum LearningMode: String{ //enum allows state toggle, better than collection

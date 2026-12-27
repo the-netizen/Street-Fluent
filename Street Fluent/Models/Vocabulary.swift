@@ -1,16 +1,40 @@
 import Foundation
 
-struct Vocabulary: Identifiable, Codable{
-    
-//  make it Hashable to use it in a Set or as a dictionary key.
+struct Vocabulary: Identifiable, Codable {
     let id: String
     let word: String
     let pinyin: String?
-    let definitions: [String] //each word has multiple defs
+    let definitions: [String]
     let level: ProficiencyLevel?
-    
-//    var firstDefinition: String{
-//        definitions.first ?? ""
-//    }
-    
+    let partOfSpeech: String?
+    let exampleSentence: String?
+    let examplePronunciation: String?
+    let exampleTranslation: String?
+
+    enum CodingKeys: String, CodingKey {
+        case id, word, pinyin, definitions, level
+        case partOfSpeech, exampleSentence, examplePronunciation, exampleTranslation
+    }
+
+    init(
+        id: String,
+        word: String,
+        pinyin: String? = nil,
+        definitions: [String],
+        level: ProficiencyLevel? = nil,
+        partOfSpeech: String? = nil,
+        exampleSentence: String? = nil,
+        examplePronunciation: String? = nil,
+        exampleTranslation: String? = nil
+    ) {
+        self.id = id
+        self.word = word
+        self.pinyin = pinyin
+        self.definitions = definitions
+        self.level = level
+        self.partOfSpeech = partOfSpeech
+        self.exampleSentence = exampleSentence
+        self.examplePronunciation = examplePronunciation
+        self.exampleTranslation = exampleTranslation
+    }
 }

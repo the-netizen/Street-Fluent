@@ -36,9 +36,6 @@ class VideoViewModel {
 
     var selectedWord: Vocabulary? = nil
 
-    var strokes: [[CGPoint]] = []
-    var redoStack: [[CGPoint]] = []   // strokes removed by undo, available for redo
-    var currentStroke: [CGPoint] = []
     var showTracingGuide: Bool = false
 
     private var boundaryObserver: Any?
@@ -81,10 +78,6 @@ class VideoViewModel {
         return perDialogueScores.values.reduce(0, +) / perDialogueScores.count
     }
 
-    // True when there are strokes on the canvas that can be undone
-    var canUndo: Bool { !strokes.isEmpty }
-    // True when there are strokes in the redo stack
-    var canRedo: Bool { !redoStack.isEmpty }
 
     private let startIndex: Int   // dialogue to resume from
 
@@ -411,37 +404,10 @@ class VideoViewModel {
         }
     }
 
-    // ----- Writing mode canvas
+    // ----- Writing mode (PencilKit handles canvas state; this is a no-op
+    // kept so navigation methods that call it still compile)
 
-    func addPointToStroke(_ point: CGPoint) {
-        currentStroke.append(point)
-    }
-
-    func finishStroke() {
-        guard !currentStroke.isEmpty else { return }
-        strokes.append(currentStroke)
-        currentStroke = []
-        // A new stroke clears the redo stack — you can't redo after drawing
-        redoStack = []
-    }
-
-    // Remove the most recent stroke and put it in the redo stack
-    func undoStroke() {
-        guard !strokes.isEmpty else { return }
-        redoStack.append(strokes.removeLast())
-    }
-
-    // Restore the most recently undone stroke
-    func redoStroke() {
-        guard !redoStack.isEmpty else { return }
-        strokes.append(redoStack.removeLast())
-    }
-
-    func clearCanvas() {
-        strokes = []
-        currentStroke = []
-        redoStack = []
-    }
+    func clearCanvas() {}
 
     func skipToNextWord() {
         guard let dialogue = currentDialogue else { return }

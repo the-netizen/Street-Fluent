@@ -209,10 +209,10 @@ struct FlashCard: View {
             Spacer()
 
             // Always reserve pinyin height so the word doesn't shift on flip
-            Text(isFlipped && !word.pinyin.isEmpty ? word.pinyin : " ")
+            Text(isFlipped && !word.pronunciation.isEmpty ? word.pronunciation : " ")
                 .font(.callout)
                 .foregroundStyle(.secondary)
-                .opacity(isFlipped && !word.pinyin.isEmpty ? 1 : 0)
+                .opacity(isFlipped && !word.pronunciation.isEmpty ? 1 : 0)
 
             Text(word.word)
                 .font(.system(size: wordSize))

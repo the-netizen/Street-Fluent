@@ -97,6 +97,36 @@ enum AppStrings {
     static var forgot: String        { L.string(for: "flashcard.forgot") }
     static var known: String         { L.string(for: "flashcard.known") }
 
+    // MARK: - Vocabulary
+
+    static var vocabTitle: String         { L.string(for: "vocab.title") }
+    static var vocabReview: String        { L.string(for: "vocab.review") }
+    static var vocabWriting: String       { L.string(for: "vocab.writing") }
+    static var vocabAllWords: String      { L.string(for: "vocab.allWords") }
+    static var vocabSearch: String        { L.string(for: "vocab.searchPlaceholder") }
+    static var vocabLearning: String      { L.string(for: "vocab.learning") }
+    static var vocabFamiliar: String      { L.string(for: "vocab.familiar") }
+    static var vocabMastered: String      { L.string(for: "vocab.mastered") }
+    static var vocabForgot: String        { L.string(for: "vocab.forgot") }
+    static var vocabIKnowIt: String       { L.string(for: "vocab.iKnowIt") }
+    static var vocabPractice: String      { L.string(for: "vocab.practice") }
+    static var vocabAddNewWord: String    { L.string(for: "vocab.addNewWord") }
+    static var vocabNoWordsYet: String    { L.string(for: "vocab.noWordsYet") }
+    static var vocabNoWordsHint: String   { L.string(for: "vocab.noWordsHint") }
+    static var vocabNoResults: String     { L.string(for: "vocab.noResults") }
+    static var vocabDone: String          { L.string(for: "vocab.done") }
+    static var vocabExample: String       { L.string(for: "vocab.example") }
+    static var vocabDefinition: String    { L.string(for: "vocab.definition") }
+
+    // New word flow
+    static var newWordTitle: String              { L.string(for: "vocab.newWord.title") }
+    static var newWordWordPlaceholder: String     { L.string(for: "vocab.newWord.wordPlaceholder") }
+    static var newWordPronunciationPlaceholder: String { L.string(for: "vocab.newWord.pronunciationPlaceholder") }
+    static var newWordDefinitionPlaceholder: String    { L.string(for: "vocab.newWord.definitionPlaceholder") }
+    static var newWordPartOfSpeechPlaceholder: String  { L.string(for: "vocab.newWord.partOfSpeechPlaceholder") }
+    static var newWordSave: String               { L.string(for: "vocab.newWord.save") }
+    static var newWordCancel: String             { L.string(for: "vocab.newWord.cancel") }
+
     // MARK: - Accessibility
 
     static func streakLabel(_ count: Int) -> String {
