@@ -80,6 +80,7 @@ struct AllWordsModeView: View {
                 }
             }
         }
+        .readableWidth()
         // Word detail popup
         .overlay {
             if let word = viewModel.selectedWord {

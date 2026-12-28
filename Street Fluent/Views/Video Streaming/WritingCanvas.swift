@@ -20,6 +20,12 @@ struct WritingCanvas: View {
                                                   in: modelContext)
                     canvasView.drawing = recolored(saved)
                 }
+                // rotation / resize: keep the strokes centred
+                .onChange(of: geo.size) { old, new in
+                    let shift = CGAffineTransform(translationX: (new.width - old.width) / 2,
+                                                  y: (new.height - old.height) / 2)
+                    canvasView.drawing = canvasView.drawing.transformed(using: shift)
+                }
                 // light/dark mode switched: repaint what's already there
                 .onChange(of: ink) { canvasView.drawing = recolored(canvasView.drawing) }
         }

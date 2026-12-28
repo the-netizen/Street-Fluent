@@ -39,6 +39,7 @@ struct ScoreCardOverlay: View {
                 .stroke(Color(.systemBackground), lineWidth: 3)
         )
         .padding(.horizontal, 24)
+        .frame(maxWidth: 440)   // stays card-sized on iPad
     }
         
     private var gaugeSection: some View {

@@ -14,10 +14,9 @@ struct VideoBrowsing: View {
             .filter { $0.language == settings.selectedLanguage }
     }
     
+    // as many columns as fit: 2 on iPhone, more on iPad
     let columns = [
-        GridItem(.flexible(), spacing: 16),
-        GridItem(.flexible(), spacing: 16),
-//        GridItem(.flexible(), spacing: 16)
+        GridItem(.adaptive(minimum: 160, maximum: 320), spacing: 16)
     ]
     
     var body: some View {

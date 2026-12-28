@@ -18,6 +18,7 @@ struct HomeView: View {
 
         VStack(spacing: 0) {
             HomeHeader(streak: history.currentStreak())
+                .readableWidth()
 
             ScrollView {
                 VStack(spacing: 24) {
@@ -36,6 +37,7 @@ struct HomeView: View {
                     FlashcardView()
                 }
                 .padding(.vertical, 16)
+                .readableWidth()
             }
         }
         .background(Color.screenBackground)

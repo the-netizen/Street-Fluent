@@ -15,10 +15,17 @@ struct VideoStreaming: View {
     
     var body: some View {
         ZStack{
-            VStack(spacing: 0) {
-                VideoPlayerView(viewModel: viewModel)
-                PracticeArea(viewModel: viewModel)
-            }//v
+            // Wide screen (iPad or landscape): video and practice side by side.
+            // AnyLayout switches without recreating the views, so nothing resets.
+            GeometryReader { geo in
+                let layout = geo.size.width > geo.size.height
+                    ? AnyLayout(HStackLayout(alignment: .top, spacing: 0))
+                    : AnyLayout(VStackLayout(spacing: 0))
+                layout {
+                    VideoPlayerView(viewModel: viewModel)
+                    PracticeArea(viewModel: viewModel)
+                }
+            }
             .background(Color.bg)
             
             //score card when video finished
