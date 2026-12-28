@@ -142,7 +142,7 @@ struct ReviewModeView: View {
                 .foregroundStyle(.black)
                 .padding(.horizontal, 20)
                 .padding(.vertical, 12)
-                .background(Color.accentColor, in: Capsule())
+                .background(Color.appAccent, in: Capsule())
             }
         }
         .buttonStyle(.plain)

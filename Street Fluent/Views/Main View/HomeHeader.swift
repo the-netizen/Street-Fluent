@@ -21,7 +21,7 @@ struct StreakBadge: View {
     let count: Int
 
     private var backgroundColor: Color {
-        count > 0 ? Color.accentColor.opacity(0.3) : Color.primary.opacity(0.1)
+        count > 0 ? Color.appAccent.opacity(0.3) : Color.primary.opacity(0.1)
     }
 
     var body: some View {
@@ -30,7 +30,7 @@ struct StreakBadge: View {
             Text("\(count)").fontWeight(.bold)
         }
         .font(.subheadline)
-        .foregroundStyle(Color.accentColor)
+        .foregroundStyle(Color.appAccent)
         .padding(.horizontal, 14)
         .frame(minWidth: 73, minHeight: 40)
         .background(backgroundColor, in: Capsule())

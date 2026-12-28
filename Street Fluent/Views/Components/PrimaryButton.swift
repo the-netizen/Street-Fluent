@@ -14,7 +14,7 @@ struct PrimaryButton: View {
             }
             .foregroundStyle(.black)
             .frame(maxWidth: .infinity, minHeight: 44)
-            .background(Color.accentColor, in: .rect(cornerRadius: 20))
+            .background(Color.appAccent, in: .rect(cornerRadius: 20))
         }
         .buttonStyle(.plain)
     }

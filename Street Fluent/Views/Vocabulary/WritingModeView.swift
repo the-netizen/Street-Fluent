@@ -140,7 +140,7 @@ struct WritingModeView: View {
                     .font(.title3.weight(.semibold))
                     .foregroundStyle(.black)
                     .frame(width: 48, height: 48)
-                    .background(Color.accentColor, in: Circle())
+                    .background(Color.appAccent, in: Circle())
             }
         }
         .buttonStyle(.plain)

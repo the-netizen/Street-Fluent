@@ -154,7 +154,7 @@ struct AllWordsModeView: View {
                         .foregroundStyle(.black)
                         .padding(.horizontal, 32)
                         .padding(.vertical, 12)
-                        .background(Color.accentColor, in: Capsule())
+                        .background(Color.appAccent, in: Capsule())
                 }
                 .buttonStyle(.plain)
             }
