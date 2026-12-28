@@ -14,8 +14,8 @@ enum SpeechEvaluator{
 //                return
 //            }
             
-            // set up recognizer for chinese
-            guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "zh-CN")), recognizer.isAvailable else {
+            // recognizer for the language of the video
+            guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: locale)), recognizer.isAvailable else {
                 DispatchQueue.main.async { completion(nil) }
                 return
             }
