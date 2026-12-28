@@ -1,47 +1,56 @@
-// JSON loader
 import Foundation
+import NaturalLanguage
 
+// JSON loader
 enum SubtitleLoader {
-    
-    // Cache the dictionary so we only load it once
-    private static var dictionary: [String: Vocabulary] = {
-        guard let url = Bundle.main.url(forResource: "zh-dictionary", withExtension: "json"),
-              let data = try? Data(contentsOf: url),
-              let entries = try? JSONDecoder().decode([DictionaryEntry].self, from: data)
-        else {
-            print("⚠️ zh-dictionary.json not found")
-            return [:]
+
+    // one dictionary per language, loaded the first time it's needed
+    private static var dictionaries: [TargetLanguage: [String: Vocabulary]] = [:]
+
+    /// Looks for "<code>-dictionary.json" (e.g. zh-dictionary.json). Keyed by word id.
+    private static func dictionary(for language: TargetLanguage) -> [String: Vocabulary] {
+        if let loaded = dictionaries[language] { return loaded }
+
+        var result: [String: Vocabulary] = [:]
+        if let url = Bundle.main.url(forResource: "\(language.rawValue)-dictionary", withExtension: "json"),
+           let data = try? Data(contentsOf: url),
+           let entries = try? JSONDecoder().decode([DictionaryEntry].self, from: data) {
+            for entry in entries {
+                result[entry.id] = Vocabulary(
+                    id: entry.id,
+                    word: entry.word,
+                    pinyin: entry.pinyin,
+                    definitions: entry.definitions,
+                    level: ProficiencyLevel(rawValue: entry.level ?? "")
+                )
+            }
         }
-        
-        // Build a lookup table: id → Vocabulary
-        var dict: [String: Vocabulary] = [:]
-        for entry in entries {
-            dict[entry.id] = Vocabulary(
-                id: entry.id,
-                word: entry.word,
-                pinyin: entry.pinyin,
-                definitions: entry.definitions,
-                level: ProficiencyLevel(rawValue: entry.level ?? "")
-            )
-        }
-        return dict
-    }()
-    
-    /// Load dialogues for a video, resolving word IDs from the dictionary
-    static func loadDialogues(for videoURL: String) -> [Dialogue] {
-        guard let url = Bundle.main.url(forResource: videoURL, withExtension: "json"),
+        dictionaries[language] = result
+        return result
+    }
+
+    /// Load the dialogues for a video, with the words in each line
+    static func loadDialogues(for videoID: String, language: TargetLanguage) -> [Dialogue] {
+        guard let url = Bundle.main.url(forResource: videoID, withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let subtitleData = try? JSONDecoder().decode(SubtitleData.self, from: data)
         else {
             return []
         }
-        
+
+        let entries = dictionary(for: language)
+        let byText = Dictionary(entries.values.map { ($0.word, $0) },
+                                uniquingKeysWith: { first, _ in first })
+
         return subtitleData.dialogues.map { d in
-            // Look up each word ID in the dictionary
-            let words = d.wordIds.compactMap { id in
-                dictionary[id]
+            let ids = d.wordIds ?? []
+            var words = ids.compactMap { entries[$0] }
+
+            // A missing or unknown id: split the sentence ourselves so no word is lost
+            if ids.isEmpty || words.count < ids.count {
+                words = split(d.originalText, language: language, known: byText)
             }
-            
+
             return Dialogue(
                 id: UUID(),
                 index: d.index,
@@ -53,9 +62,22 @@ enum SubtitleLoader {
             )
         }
     }
-    
-    /// Get a word by its stable ID (for bookmarks)
-    static func word(for id: String) -> Vocabulary? {
-        dictionary[id]
+
+    /// Apple's tokenizer finds word boundaries, even in Chinese (no spaces).
+    /// Words we have no entry for get an empty definition, looked up when tapped.
+    private static func split(_ text: String, language: TargetLanguage,
+                              known: [String: Vocabulary]) -> [Vocabulary] {
+        let tokenizer = NLTokenizer(unit: .word)
+        tokenizer.string = text
+
+        return tokenizer.tokens(for: text.startIndex..<text.endIndex).map { range in
+            let word = String(text[range])
+            return known[word] ?? Vocabulary(
+                id: "\(language.rawValue)_\(word.lowercased())",
+                word: word,
+                pinyin: language.romanized(word),
+                definitions: []
+            )
+        }
     }
 }

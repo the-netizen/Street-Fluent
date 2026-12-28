@@ -63,7 +63,7 @@ class VideoRepository {
 
                 // dialogues load from the local subtitle JSON, matched by id
                 // (e.g. "zh_001" looks for "zh_001.json" in the app bundle)
-                let dialogues = SubtitleLoader.loadDialogues(for: id)
+                let dialogues = SubtitleLoader.loadDialogues(for: id, language: language)
 
                 let video = Video(
                     id: id,

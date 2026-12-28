@@ -4,7 +4,7 @@ import Foundation
 struct DictionaryEntry: Codable {
     let id: String
     let word: String
-    let pinyin: String
+    let pinyin: String?           // other languages may not need it
     let definitions: [String]
     let level: String? // not every word has level
 }
@@ -19,5 +19,5 @@ struct DialogueData: Codable {
     let endTime: TimeInterval
     let originalText: String
     let translatedText: String
-    let wordIds: [String]         // references dictionary entries
+    let wordIds: [String]?        // optional: without it the app splits the text itself
 }

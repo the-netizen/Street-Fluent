@@ -24,6 +24,11 @@ enum TargetLanguage: String, Identifiable, CaseIterable, Codable{
         }
     }
     
+    /// Pinyin / Latin spelling, worked out on the device. nil for English.
+    func romanized(_ word: String) -> String? {
+        self == .english ? nil : word.applyingTransform(.toLatin, reverse: false)
+    }
+
     var speechLocale: String {
         switch self {
         case .chinese: return "zh-CN"

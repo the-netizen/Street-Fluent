@@ -11,7 +11,7 @@ enum PreviewData {
         videoURL: "",
         language: .chinese,
         level: .beginner,
-        dialogues: SubtitleLoader.loadDialogues(for: "zh_001"),
+        dialogues: SubtitleLoader.loadDialogues(for: "zh_001", language: .chinese),
         isFeatured: true,
         dateAdded: Date()
     )
