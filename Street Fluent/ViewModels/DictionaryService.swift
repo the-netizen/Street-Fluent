@@ -1,136 +1,74 @@
 import Foundation
 
-/// Looks up words via Wiktionary's free REST API.
-/// Returns definitions, part of speech, and pronunciation when available.
+/// Looks up words with Wiktionary's free REST API.
 @Observable
 final class DictionaryService {
     static let shared = DictionaryService()
     private init() {}
 
-    private var cache: [String: [DictionaryResult]] = [:]
-
-    struct DictionaryResult: Identifiable {
-        let id = UUID()
-        let word: String
+    struct Entry {
         let partOfSpeech: String
         let definitions: [String]
-        let pronunciation: String
-        let language: String
     }
 
-    /// Search Wiktionary for a word in the given language.
-    /// Returns parsed results or an empty array.
-    func lookup(_ word: String, language: String) async -> [DictionaryResult] {
-        let key = "\(language)_\(word)"
+    private var cache: [String: Entry] = [:]
+
+    func lookup(_ word: String, language: TargetLanguage) async -> Entry? {
+        let key = "\(language.rawValue)_\(word)"
         if let cached = cache[key] { return cached }
 
-        let encoded = word.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? word
-        let langCode = wiktionaryLanguageCode(for: language)
-        let urlString = "https://en.wiktionary.org/api/rest_v1/page/definition/\(encoded)"
+        var entry = await fetch(word, language: language)
 
-        guard let url = URL(string: urlString) else { return [] }
-
-        do {
-            let (data, response) = try await URLSession.shared.data(from: url)
-            guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
-                return []
-            }
-            let parsed = try JSONDecoder().decode(WiktionaryResponse.self, from: data)
-            let results = extractResults(from: parsed, word: word, targetLang: langCode)
-            cache[key] = results
-            return results
-        } catch {
-            return []
+        // Simplified Chinese pages often only point to the traditional one
+        if language == .chinese, entry == nil || entry?.definitions.first?.contains("see ") == true,
+           let traditional = word.applyingTransform(StringTransform("Hans-Hant"), reverse: false),
+           traditional != word {
+            entry = await fetch(traditional, language: language) ?? entry
         }
+
+        cache[key] = entry
+        return entry
     }
 
-    private func extractResults(from response: WiktionaryResponse,
-                                word: String, targetLang: String) -> [DictionaryResult] {
-        var results: [DictionaryResult] = []
+    private func fetch(_ word: String, language: TargetLanguage) async -> Entry? {
+        guard let encoded = word.lowercased().addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
+              let url = URL(string: "https://en.wiktionary.org/api/rest_v1/page/definition/\(encoded)")
+        else { return nil }
 
-        for langEntry in response.entries where langEntry.language.lowercased() == targetLang.lowercased() {
-            for defBlock in langEntry.definitions {
-                let defs = defBlock.definitions.compactMap { def -> String? in
-                    stripHTML(def.definition)
-                }
-                guard !defs.isEmpty else { continue }
+        var request = URLRequest(url: url)
+        request.setValue("LanguageLearningApp/1.0", forHTTPHeaderField: "User-Agent")
 
-                results.append(DictionaryResult(
-                    word: word,
-                    partOfSpeech: defBlock.partOfSpeech,
-                    definitions: defs,
-                    pronunciation: "",
-                    language: langEntry.language
-                ))
+        guard let (data, response) = try? await URLSession.shared.data(for: request),
+              (response as? HTTPURLResponse)?.statusCode == 200,
+              let page = try? JSONDecoder().decode([String: [Block]].self, from: data)
+        else { return nil }
+
+        // one page holds many languages; keep only the one being learnt
+        for block in page.values.joined() where block.language == language.displayName {
+            let definitions = block.definitions
+                .map { stripHTML($0.definition) }
+                .filter { !$0.isEmpty }
+            if !definitions.isEmpty {
+                return Entry(partOfSpeech: block.partOfSpeech,
+                             definitions: Array(definitions.prefix(3)))
             }
         }
-
-        // Fallback: if target language not found, return first available
-        if results.isEmpty, let first = response.entries.first {
-            for defBlock in first.definitions {
-                let defs = defBlock.definitions.compactMap { def -> String? in
-                    stripHTML(def.definition)
-                }
-                guard !defs.isEmpty else { continue }
-                results.append(DictionaryResult(
-                    word: word,
-                    partOfSpeech: defBlock.partOfSpeech,
-                    definitions: defs,
-                    pronunciation: "",
-                    language: first.language
-                ))
-            }
-        }
-
-        return results
+        return nil
     }
 
-    private func stripHTML(_ html: String) -> String? {
-        let stripped = html.replacingOccurrences(
-            of: "<[^>]+>", with: "", options: .regularExpression
-        ).trimmingCharacters(in: .whitespacesAndNewlines)
-        return stripped.isEmpty ? nil : stripped
+    private func stripHTML(_ html: String) -> String {
+        html.replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    private func wiktionaryLanguageCode(for appCode: String) -> String {
-        switch appCode {
-        case "zh": return "Chinese"
-        case "en": return "English"
-        case "ar": return "Arabic"
-        default:   return appCode
-        }
+    // shape of Wiktionary's JSON
+    private struct Block: Decodable {
+        let partOfSpeech: String
+        let language: String
+        let definitions: [Item]
     }
-}
 
-// MARK: - Wiktionary JSON models
-
-private struct WiktionaryResponse: Decodable {
-    // The top-level keys are language codes; we decode them generically
-    let entries: [WiktionaryLanguageEntry]
-
-    init(from decoder: Decoder) throws {
-        let container = try decoder.singleValueContainer()
-        let raw = try container.decode([String: [WiktionaryDefinitionBlock]].self)
-        entries = raw.map { WiktionaryLanguageEntry(language: $0.key, definitions: $0.value) }
+    private struct Item: Decodable {
+        let definition: String
     }
-}
-
-private struct WiktionaryLanguageEntry {
-    let language: String
-    let definitions: [WiktionaryDefinitionBlock]
-}
-
-private struct WiktionaryDefinitionBlock: Codable {
-    let partOfSpeech: String
-    let language: String
-    let definitions: [WiktionaryDefinitionItem]
-}
-
-private struct WiktionaryDefinitionItem: Codable {
-    let definition: String
-    let parsedExamples: [WiktionaryExample]?
-}
-
-private struct WiktionaryExample: Codable {
-    let example: String?
 }

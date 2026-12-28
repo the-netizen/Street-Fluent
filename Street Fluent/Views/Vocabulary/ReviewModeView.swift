@@ -268,6 +268,15 @@ struct VocabFlashCard: View {
         .overlay(RoundedRectangle(cornerRadius: 20)
             .stroke(Color(.label).opacity(0.15), lineWidth: 1.5))
         .contentShape(.rect(cornerRadius: 20))
+        // fetch the example the first time the back of a card is opened
+        .task(id: isFlipped) {
+            guard isFlipped, word.exampleSentence.isEmpty || word.definitions.isEmpty else { return }
+            if let details = await WordEnricher.details(wordId: word.wordId, word: word.word,
+                                                        knownDefinitions: word.definitions,
+                                                        in: modelContext) {
+                WordEnricher.fill(word, from: details)
+            }
+        }
     }
 
     /// Highlights the word inside the example sentence with a yellow background.

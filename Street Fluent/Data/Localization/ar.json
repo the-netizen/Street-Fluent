@@ -79,5 +79,6 @@
     "vocab.newWord.save": "حفظ",
     "vocab.newWord.cancel": "إلغاء",
     "vocab.example": "مثال",
-    "vocab.definition": "التعريف"
+    "vocab.definition": "التعريف",
+    "dictionary.noDefinition": "لم يتم العثور على تعريف"
 }

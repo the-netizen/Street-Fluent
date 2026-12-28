@@ -79,5 +79,6 @@
     "vocab.newWord.save": "Save",
     "vocab.newWord.cancel": "Cancel",
     "vocab.example": "Example",
-    "vocab.definition": "Definition"
+    "vocab.definition": "Definition",
+    "dictionary.noDefinition": "No definition found"
 }

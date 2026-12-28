@@ -68,6 +68,6 @@ struct RootTabView: View {
         // in-memory DB so @Query views (flashcards, history) work in previews
         .modelContainer(for: [BookmarkedWords.self, StudyRecord.self,
                               VideoSession.self, VideoProgress.self,
-                              WritingAttempt.self],
+                              WritingAttempt.self, WordDetails.self],
                         inMemory: true)
 }

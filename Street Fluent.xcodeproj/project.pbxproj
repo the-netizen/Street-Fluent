@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		F34DA0DA30E27494000B8171 /* Secrets.plist in Resources */ = {isa = PBXBuildFile; fileRef = F34DA0D930E2748E000B8171 /* Secrets.plist */; };
 		F3A38A3E2F8BB2B400C9182B /* Speech.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F3A38A3D2F8BB2B400C9182B /* Speech.framework */; };
 		F3F834892FEBE7B10020674E /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = F3F834882FEBE7B10020674E /* GoogleService-Info.plist */; };
 		F3F8348C2FEBEC170020674E /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = F3F8348B2FEBEC170020674E /* FirebaseFirestore */; };
@@ -15,6 +16,7 @@
 
 /* Begin PBXFileReference section */
 		F334067A2F3AFB3A006A8467 /* Street Fluent.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Street Fluent.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		F34DA0D930E2748E000B8171 /* Secrets.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Secrets.plist; sourceTree = "<group>"; };
 		F3A38A3D2F8BB2B400C9182B /* Speech.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Speech.framework; path = System/Library/Frameworks/Speech.framework; sourceTree = SDKROOT; };
 		F3F834882FEBE7B10020674E /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -44,6 +46,7 @@
 		F33406712F3AFB3A006A8467 = {
 			isa = PBXGroup;
 			children = (
+				F34DA0D930E2748E000B8171 /* Secrets.plist */,
 				F3F834882FEBE7B10020674E /* GoogleService-Info.plist */,
 				F334067C2F3AFB3A006A8467 /* Street Fluent */,
 				F3A38A3C2F8BB2B400C9182B /* Frameworks */,
@@ -137,6 +140,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				F3F834892FEBE7B10020674E /* GoogleService-Info.plist in Resources */,
+				F34DA0DA30E27494000B8171 /* Secrets.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

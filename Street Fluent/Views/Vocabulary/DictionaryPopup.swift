@@ -14,6 +14,14 @@ struct DictionaryPopup: View {
         allBookmarks.contains { $0.wordId == word.id }
     }
     
+    // looked up and saved the first time a word is opened
+    @State private var details: WordDetails?
+    @State private var isLoading = false
+
+    private var definitions: [String] {
+        word.definitions.isEmpty ? details?.definitions ?? [] : word.definitions
+    }
+
     var body: some View {
         HStack(spacing: 0){
             // char
@@ -37,7 +45,14 @@ struct DictionaryPopup: View {
             // dictionary scroll
             ScrollView{
                 VStack(alignment: .leading, spacing: 2){
-                    ForEach(word.definitions, id: \.self) {definition in
+                    if isLoading && definitions.isEmpty {
+                        ProgressView()
+                    } else if definitions.isEmpty {
+                        Text(AppStrings.noDefinition)
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                    ForEach(definitions, id: \.self) {definition in
                         Text(definition)
                             .font(.caption2)
                             .foregroundStyle(.primary)
@@ -63,6 +78,7 @@ struct DictionaryPopup: View {
                     .foregroundColor(.primary)
             }
             .frame(width: 50)
+            .disabled(definitions.isEmpty && isLoading)   // wait for a definition
 
         }//h
         .background(Color.sage)
@@ -73,7 +89,18 @@ struct DictionaryPopup: View {
         )//border
         .padding(.horizontal, 8)
         .frame(width: 300)
+        .task(id: word.id) { await loadDetails() }
+    }
 
+    private func loadDetails() async {
+        isLoading = true
+        details = await WordEnricher.details(wordId: word.id, word: word.word,
+                                             knownDefinitions: word.definitions, in: modelContext)
+        isLoading = false
+        // bookmarked before the details arrived: complete the saved word too
+        if let details, let saved = allBookmarks.first(where: { $0.wordId == word.id }) {
+            WordEnricher.fill(saved, from: details)
+        }
     }
     private func toggleBookmark() {
         if let existing = allBookmarks.first(where: { $0.wordId == word.id }) {
@@ -82,6 +109,7 @@ struct DictionaryPopup: View {
         } else {
             // Not bookmarked → save it
             let bookmark = BookmarkedWords(from: word)
+            if let details { WordEnricher.fill(bookmark, from: details) }
             modelContext.insert(bookmark)
         }
         // SwiftData saves automatically

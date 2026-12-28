@@ -249,6 +249,7 @@ struct WordRow: View {
         case "A2": return .sage
         case "B1": return .orange
         case "B2": return .red
+        case "C1", "C2": return .purple
         default:   return .gray
         }
     }

@@ -17,7 +17,8 @@ struct StreetFluentApp: App {
             StudyRecord.self,
             VideoSession.self,
             VideoProgress.self,
-            WritingAttempt.self
+            WritingAttempt.self,
+            WordDetails.self
         ]) //creates DB on first launch to save these records.
         // this way, all chld views have access to DB
     }

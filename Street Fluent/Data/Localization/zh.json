@@ -79,5 +79,6 @@
     "vocab.newWord.save": "保存",
     "vocab.newWord.cancel": "取消",
     "vocab.example": "例句",
-    "vocab.definition": "释义"
+    "vocab.definition": "释义",
+    "dictionary.noDefinition": "未找到释义"
 }

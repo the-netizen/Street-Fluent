@@ -14,6 +14,10 @@ enum AppStrings {
 
     private static var L: LocalizationManager { .shared }
 
+    // MARK: - Dictionary
+
+    static var noDefinition: String { L.string(for: "dictionary.noDefinition") }
+
     // MARK: - Tabs
 
     static var tabHome: String       { L.string(for: "tabs.home") }

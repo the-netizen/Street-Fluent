@@ -9,7 +9,7 @@ class BookmarkedWords {
     var pronunciation: String
     var definitions: [String]
     var partOfSpeech: String = ""
-    var difficultyLevel: String = "A1"
+    var difficultyLevel: String = ""
     var exampleSentence: String = ""
     var examplePronunciation: String = ""
     var exampleTranslation: String = ""
@@ -25,7 +25,7 @@ class BookmarkedWords {
     // Full init for new code paths
     init(wordId: String, word: String, pronunciation: String = "",
          definitions: [String] = [], partOfSpeech: String = "",
-         difficultyLevel: String = "A1",
+         difficultyLevel: String = "",
          exampleSentence: String = "", examplePronunciation: String = "",
          exampleTranslation: String = "",
          isCustom: Bool = false, isBookmarked: Bool = true) {
@@ -54,7 +54,7 @@ class BookmarkedWords {
             pronunciation: vocabulary.pinyin ?? "",
             definitions: vocabulary.definitions,
             partOfSpeech: vocabulary.partOfSpeech ?? "",
-            difficultyLevel: vocabulary.level?.cefrLabel ?? "A1",
+            difficultyLevel: vocabulary.level?.cefrLabel ?? "",
             exampleSentence: vocabulary.exampleSentence ?? "",
             examplePronunciation: vocabulary.examplePronunciation ?? "",
             exampleTranslation: vocabulary.exampleTranslation ?? ""
