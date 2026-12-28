@@ -9,10 +9,12 @@ class WritingAttempt {
     @Attribute(.unique) var wordId: String
     var drawingData: Data
     var lastModified: Date
+    var isNormalized: Bool = false   // false = saved before WritingStore existed
 
     init(wordId: String, drawingData: Data) {
         self.wordId = wordId
         self.drawingData = drawingData
         self.lastModified = Date()
+        self.isNormalized = true
     }
 }

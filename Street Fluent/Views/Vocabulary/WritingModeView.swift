@@ -8,8 +8,7 @@ struct WritingModeView: View {
     @Bindable var viewModel: VocabularyViewModel
     let words: [BookmarkedWords]
     @Environment(\.modelContext) private var modelContext
-
-    @Query private var writingAttempts: [WritingAttempt]
+    @Environment(\.colorScheme) private var colorScheme
 
     @State private var showGuide = true
     @State private var canvasView = PKCanvasView()
@@ -37,9 +36,6 @@ struct WritingModeView: View {
 
                 toolBar
                     .padding(.bottom, 16)
-            }
-            .onChange(of: currentWord?.wordId, initial: true) { _, newId in
-                loadDrawing(for: newId)
             }
         }
     }
@@ -88,7 +84,9 @@ struct WritingModeView: View {
 
             // PencilKit canvas fills the card
             if isTop {
-                WritingCanvasRepresentable(canvasView: $canvasView)
+                WritingCanvas(wordId: word.wordId, canvasView: canvasView,
+                              ink: colorScheme == .dark ? .white : .black,
+                              isErasing: isErasing)
             }
 
             // Speaker + bookmark at top
@@ -131,11 +129,6 @@ struct WritingModeView: View {
             // Eraser toggle: switches between pen and stroke eraser
             toolButton(icon: "eraser", highlighted: isErasing) {
                 isErasing.toggle()
-                if isErasing {
-                    canvasView.tool = PKEraserTool(.vector)
-                } else {
-                    canvasView.tool = PKInkingTool(.pen, color: .label, width: 4)
-                }
             }
 
             // Done: save and advance
@@ -168,35 +161,15 @@ struct WritingModeView: View {
 
     private func saveAndAdvance() {
         guard let word = currentWord else { return }
-        saveDrawing(for: word.wordId)
+        WritingStore.save(canvasView.drawing, wordId: word.wordId,
+                          canvasSize: canvasView.bounds.size, in: modelContext)
 
         canvasView.drawing = PKDrawing()
         isErasing = false
-        canvasView.tool = PKInkingTool(.pen, color: .label, width: 4)
         withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) {
             if let top = viewModel.visibleCards(from: words).first {
                 viewModel.review(top.card, known: true, words: words)
             }
-        }
-    }
-
-    private func saveDrawing(for wordId: String) {
-        let data = canvasView.drawing.dataRepresentation()
-        if let existing = writingAttempts.first(where: { $0.wordId == wordId }) {
-            existing.drawingData = data
-            existing.lastModified = Date()
-        } else {
-            modelContext.insert(WritingAttempt(wordId: wordId, drawingData: data))
-        }
-    }
-
-    private func loadDrawing(for wordId: String?) {
-        guard let wordId else { return }
-        if let attempt = writingAttempts.first(where: { $0.wordId == wordId }),
-           let drawing = try? PKDrawing(data: attempt.drawingData) {
-            canvasView.drawing = drawing
-        } else {
-            canvasView.drawing = PKDrawing()
         }
     }
 
@@ -236,21 +209,4 @@ struct WritingModeView: View {
             Spacer()
         }
     }
-}
-
-// MARK: - PencilKit UIViewRepresentable
-
-/// Wraps PKCanvasView for use in SwiftUI. Accepts finger and Apple Pencil input.
-struct WritingCanvasRepresentable: UIViewRepresentable {
-    @Binding var canvasView: PKCanvasView
-
-    func makeUIView(context: Context) -> PKCanvasView {
-        canvasView.drawingPolicy = .anyInput
-        canvasView.backgroundColor = .clear
-        canvasView.isOpaque = false
-        canvasView.tool = PKInkingTool(.pen, color: .label, width: 4)
-        return canvasView
-    }
-
-    func updateUIView(_ uiView: PKCanvasView, context: Context) {}
 }

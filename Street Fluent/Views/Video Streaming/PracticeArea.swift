@@ -6,6 +6,8 @@ struct PracticeArea: View {
     var viewModel: VideoViewModel
     @Environment(\.modelContext) private var modelContext
     @State private var practiceCanvasView = PKCanvasView()
+    @State private var isErasing = false
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         VStack(spacing: 0) {
@@ -216,8 +218,12 @@ struct PracticeArea: View {
                 }
             }
 
-            WritingCanvas(viewModel: viewModel, canvasView: $practiceCanvasView)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            if let word = viewModel.currentWord {
+                // the road colour is dark in light mode and light in dark mode
+                WritingCanvas(wordId: word.id, canvasView: practiceCanvasView,
+                              ink: colorScheme == .dark ? .black : .white,
+                              isErasing: isErasing)
+            }
 
             VStack {
                 HStack(alignment: .top) {
@@ -237,14 +243,40 @@ struct PracticeArea: View {
                         Image(systemName: "arrow.uturn.forward")
                             .foregroundStyle(Color(.systemBackground).opacity(0.75))
                     }
+
+                    Button { isErasing.toggle() } label: {
+                        Image(systemName: isErasing ? "eraser.fill" : "eraser")
+                            .foregroundStyle(Color(.systemBackground).opacity(isErasing ? 1 : 0.75))
+                    }
                 }
                 .font(.title3)
                 .padding(.horizontal, 10)
                 .padding(.top, 6)
 
                 Spacer()
+
+                // Done: keep this attempt and move to the next word
+                HStack {
+                    Spacer()
+                    Button { saveAndContinue() } label: {
+                        Image(systemName: "checkmark")
+                            .font(.title3.weight(.semibold))
+                            .foregroundStyle(.black)
+                            .frame(width: 44, height: 44)
+                            .background(Color.appAccent, in: Circle())
+                    }
+                    .padding(10)
+                }
             }
         }
+    }
+
+    private func saveAndContinue() {
+        guard let word = viewModel.currentWord else { return }
+        WritingStore.save(practiceCanvasView.drawing, wordId: word.id,
+                          canvasSize: practiceCanvasView.bounds.size, in: modelContext)
+        isErasing = false
+        viewModel.skipToNextWord()
     }
 }
 
