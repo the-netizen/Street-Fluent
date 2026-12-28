@@ -31,6 +31,7 @@ struct RootTabView: View {
 
             NavigationStack {
                 VocabularyView()
+                    .navigationTitle(AppStrings.tabVocabulary)
             }
             .tabItem { Label(AppStrings.tabVocabulary, systemImage: "book.closed") }
             .tag(AppTab.vocabulary)

@@ -13,9 +13,8 @@ struct WritingModeView: View {
 
     @State private var showGuide = true
     @State private var canvasView = PKCanvasView()
+    @State private var isErasing = false
 
-    private let cardWidth: CGFloat = 320
-    private let cardHeight: CGFloat = 420
     private let peek: CGFloat = 30
 
     private var currentWord: BookmarkedWords? {
@@ -32,10 +31,9 @@ struct WritingModeView: View {
                     .foregroundStyle(.secondary)
                     .padding(.top, 12)
 
-                cardStack
+                // takes whatever height is left between counter and buttons
+                FittedCard { size in cardStack(size: size) }
                     .padding(.horizontal)
-
-                Spacer()
 
                 toolBar
                     .padding(.bottom, 16)
@@ -48,7 +46,7 @@ struct WritingModeView: View {
 
     // MARK: - Card stack
 
-    private var cardStack: some View {
+    private func cardStack(size: CGSize) -> some View {
         let cards = viewModel.visibleCards(from: words)
 
         return ZStack {
@@ -61,12 +59,12 @@ struct WritingModeView: View {
                         writingCard(for: item.word, isTop: true)
                     } else {
                         RoundedRectangle(cornerRadius: 20)
-                            .fill(Color(.systemBackground))
+                            .fill(Color.cardBehind)
                             .overlay(RoundedRectangle(cornerRadius: 20)
                                 .stroke(Color(.label).opacity(0.15), lineWidth: 1.5))
                     }
                 }
-                .frame(width: cardWidth, height: cardHeight)
+                .frame(width: size.width, height: size.height)
                 .scaleEffect(isTop ? 1 : 0.92)
                 .offset(x: isTop ? 0 : side * peek)
                 .opacity(depth >= 3 ? 0 : 1)
@@ -75,35 +73,38 @@ struct WritingModeView: View {
                 .transition(.identity)
             }
         }
-        .frame(maxWidth: .infinity)
-        .frame(height: cardHeight + 32)
     }
 
     private func writingCard(for word: BookmarkedWords, isTop: Bool) -> some View {
-        ZStack(alignment: .top) {
-            ZStack {
-                if showGuide {
-                    Text(word.word)
-                        .font(.system(size: 120))
-                        .foregroundStyle(.primary.opacity(0.1))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.3)
-                }
-
-                if isTop {
-                    WritingCanvasRepresentable(canvasView: $canvasView)
-                }
+        ZStack {
+            // Ghost character centered in the full card
+            if showGuide {
+                Text(word.word)
+                    .font(.system(size: 140))
+                    .foregroundStyle(.primary.opacity(0.1))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.3)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            HStack {
-                SpeakerButton { WordSpeaker.shared.speak(word.word) }
+            // PencilKit canvas fills the card
+            if isTop {
+                WritingCanvasRepresentable(canvasView: $canvasView)
+            }
+
+            // Speaker + bookmark at top
+            VStack {
+                HStack {
+                    SpeakerButton { WordSpeaker.shared.speak(word.word) }
+                    Spacer()
+                    BookmarkButton(isBookmarked: word.isBookmarked) {
+                        toggleBookmark(word)
+                    }
+                }
                 Spacer()
-                BookmarkButton(isBookmarked: word.isBookmarked, action: {})
             }
             .padding(16)
         }
-        .background(Color(.systemBackground), in: .rect(cornerRadius: 20))
+        .background(Color.cardFront, in: .rect(cornerRadius: 20))
         .overlay(RoundedRectangle(cornerRadius: 20)
             .stroke(Color(.label).opacity(0.15), lineWidth: 1.5))
     }
@@ -127,9 +128,14 @@ struct WritingModeView: View {
                 canvasView.undoManager?.redo()
             }
 
-            // Erase last stroke
-            toolButton(icon: "eraser") {
-                eraseLastStroke()
+            // Eraser toggle: switches between pen and stroke eraser
+            toolButton(icon: "eraser", highlighted: isErasing) {
+                isErasing.toggle()
+                if isErasing {
+                    canvasView.tool = PKEraserTool(.vector)
+                } else {
+                    canvasView.tool = PKInkingTool(.pen, color: .label, width: 4)
+                }
             }
 
             // Done: save and advance
@@ -165,6 +171,8 @@ struct WritingModeView: View {
         saveDrawing(for: word.wordId)
 
         canvasView.drawing = PKDrawing()
+        isErasing = false
+        canvasView.tool = PKInkingTool(.pen, color: .label, width: 4)
         withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) {
             if let top = viewModel.visibleCards(from: words).first {
                 viewModel.review(top.card, known: true, words: words)
@@ -192,11 +200,18 @@ struct WritingModeView: View {
         }
     }
 
-    private func eraseLastStroke() {
-        var drawing = canvasView.drawing
-        guard !drawing.strokes.isEmpty else { return }
-        drawing.strokes.removeLast()
-        canvasView.drawing = drawing
+    private func toggleBookmark(_ word: BookmarkedWords) {
+        word.isBookmarked.toggle()
+        if !word.isBookmarked && !word.isCustom {
+            PopupCenter.shared.confirm(ConfirmationRequest(
+                title: AppStrings.removeBookmarkTitle,
+                message: AppStrings.removeBookmarkMessage,
+                confirmTitle: AppStrings.removeBookmarkConfirm,
+                cancelTitle: AppStrings.removeBookmarkKeep,
+                onConfirm: { modelContext.delete(word) }
+            ))
+            word.isBookmarked = true
+        }
     }
 
     // MARK: - Empty state

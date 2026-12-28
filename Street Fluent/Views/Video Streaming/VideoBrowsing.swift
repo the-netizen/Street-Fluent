@@ -54,8 +54,7 @@ struct VideoBrowsing: View {
             }//v
             .padding(.vertical, 20)
         }
-//        .background(Color(.bg).opacity(0.5))
-//        .background(Color(.systemBackground))
+        .background(Color.screenBackground)
 //        .navigationTitle("Video Browsing")
 //        .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $selectedVideo) { video in

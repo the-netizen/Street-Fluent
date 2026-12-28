@@ -26,12 +26,14 @@ final class VocabularyViewModel {
 
     private(set) var queue: [Card] = []
     private(set) var reviewCount = 0
+    private var roundSize = 0   // how many cards this round started with
 
     func sync(with words: [BookmarkedWords]) {
         let savedIds = Set(words.map(\.wordId))
         let before = queue.count
         queue.removeAll { !savedIds.contains($0.wordId) }
         reviewCount += before - queue.count
+        roundSize -= before - queue.count
         refillIfEmpty(from: words)
     }
 
@@ -56,6 +58,7 @@ final class VocabularyViewModel {
         let due = words.filter { $0.nextReviewDate <= Date() }
         let next = due.isEmpty ? words.shuffled() : due
         queue = next.map { Card(wordId: $0.wordId) }
+        roundSize = queue.count
     }
 
     // MARK: - All Words helpers
@@ -76,10 +79,10 @@ final class VocabularyViewModel {
     }
 
     var currentIndex: Int {
-        queue.isEmpty ? 0 : 1
+        queue.isEmpty ? 0 : roundSize - queue.count + 1
     }
 
     var totalCount: Int {
-        queue.count
+        roundSize
     }
 }

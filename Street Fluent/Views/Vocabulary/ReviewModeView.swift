@@ -12,8 +12,6 @@ struct ReviewModeView: View {
     @State private var dragOffset: CGSize = .zero
     @State private var isFlipped = false
 
-    private let cardWidth: CGFloat = 320
-    private let cardHeight: CGFloat = 420
     private let swipeThreshold: CGFloat = 100
     private let peek: CGFloat = 30
 
@@ -29,10 +27,9 @@ struct ReviewModeView: View {
                     .padding(.top, 12)
 
                 // Card stack
-                cardStack
+                // takes whatever height is left between counter and buttons
+                FittedCard { size in cardStack(size: size) }
                     .padding(.horizontal)
-
-                Spacer()
 
                 // Forgot / I Know It buttons
                 actionButtons
@@ -43,7 +40,7 @@ struct ReviewModeView: View {
 
     // MARK: - Card stack
 
-    private var cardStack: some View {
+    private func cardStack(size: CGSize) -> some View {
         let cards = viewModel.visibleCards(from: words)
 
         return ZStack {
@@ -55,14 +52,13 @@ struct ReviewModeView: View {
                     if isTop {
                         VocabFlashCard(word: item.word, isFlipped: isFlipped)
                     } else {
-                        // Peek cards: blank card with just border
                         RoundedRectangle(cornerRadius: 20)
-                            .fill(Color(.systemBackground))
+                            .fill(Color.cardBehind)
                             .overlay(RoundedRectangle(cornerRadius: 20)
                                 .stroke(Color(.label).opacity(0.15), lineWidth: 1.5))
                     }
                 }
-                .frame(width: cardWidth, height: cardHeight)
+                .frame(width: size.width, height: size.height)
                 .scaleEffect(isTop ? 1 : 0.92)
                 .offset(x: isTop ? dragOffset.width : side * peek,
                         y: isTop ? dragOffset.height : 0)
@@ -79,8 +75,6 @@ struct ReviewModeView: View {
                 }
             }
         }
-        .frame(maxWidth: .infinity)
-        .frame(height: cardHeight + 32)
     }
 
     // MARK: - Swipe
@@ -180,111 +174,100 @@ struct VocabFlashCard: View {
     @Environment(\.modelContext) private var modelContext
 
     var body: some View {
-        ZStack(alignment: .top) {
-            // Card content centered in full card area
+        ZStack {
+            // Main word — always centered, same size on both sides
+            Text(word.word)
+                .font(.system(size: 72))
+                .lineLimit(1)
+                .minimumScaleFactor(0.3)
+                .padding(.horizontal, 8)
+
+            // Front overlay: "tap to reveal" below the word
+            if !isFlipped {
+                VStack {
+                    Spacer()
+                    Divider()
+                        .padding(.horizontal, 24)
+                        .padding(.bottom, 4)
+                    Text(AppStrings.tapToReveal)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                .padding(.bottom, 16)
+            }
+
+            // Back overlay: pronunciation above, definition + example below
             if isFlipped {
-                backContent
-            } else {
-                frontContent
+                VStack(spacing: 4) {
+                    if !word.pronunciation.isEmpty {
+                        Text(word.pronunciation)
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                }
+                .padding(.top, 52)
+
+                VStack(spacing: 4) {
+                    Spacer()
+
+                    Text(word.definitions.joined(separator: "; "))
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(3)
+
+                    if !word.exampleSentence.isEmpty {
+                        Divider()
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 4)
+
+                        HStack(alignment: .top, spacing: 8) {
+                            SpeakerButton {
+                                WordSpeaker.shared.speak(word.exampleSentence)
+                            }
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                highlightedExample
+                                    .font(.callout)
+
+                                if !word.examplePronunciation.isEmpty {
+                                    Text(word.examplePronunciation)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+
+                                if !word.exampleTranslation.isEmpty {
+                                    Text(word.exampleTranslation)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+                .padding(.bottom, 8)
             }
 
             // Speaker + bookmark overlaid at top
-            HStack {
-                SpeakerButton { WordSpeaker.shared.speak(word.word) }
-                Spacer()
-                BookmarkButton(isBookmarked: word.isBookmarked) {
-                    toggleBookmark()
+            VStack {
+                HStack {
+                    SpeakerButton { WordSpeaker.shared.speak(word.word) }
+                    Spacer()
+                    BookmarkButton(isBookmarked: word.isBookmarked) {
+                        toggleBookmark()
+                    }
                 }
+                Spacer()
             }
         }
         .padding(16)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(.systemBackground), in: .rect(cornerRadius: 20))
+        .background(Color.cardFront, in: .rect(cornerRadius: 20))
         .overlay(RoundedRectangle(cornerRadius: 20)
             .stroke(Color(.label).opacity(0.15), lineWidth: 1.5))
         .contentShape(.rect(cornerRadius: 20))
-    }
-
-    // MARK: - Front
-
-    private var frontContent: some View {
-        VStack(spacing: 0) {
-            Spacer()
-
-            Text(word.word)
-                .font(.system(size: 56))
-                .lineLimit(1)
-                .minimumScaleFactor(0.3)
-
-            Divider()
-                .padding(.horizontal, 24)
-                .padding(.vertical, 8)
-
-            Text(AppStrings.tapToReveal)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-
-            Spacer()
-        }
-    }
-
-    // MARK: - Back (pronunciation, definition, example)
-
-    private var backContent: some View {
-        VStack(spacing: 4) {
-            Spacer()
-
-            if !word.pronunciation.isEmpty {
-                Text(word.pronunciation)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-            }
-
-            Text(word.word)
-                .font(.system(size: 48))
-                .lineLimit(1)
-                .minimumScaleFactor(0.3)
-                .padding(.bottom, 4)
-
-            Text(word.definitions.joined(separator: "; "))
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .lineLimit(3)
-
-            // Example sentence
-            if !word.exampleSentence.isEmpty {
-                Divider()
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 8)
-
-                HStack(alignment: .top, spacing: 8) {
-                    SpeakerButton {
-                        WordSpeaker.shared.speak(word.exampleSentence)
-                    }
-
-                    VStack(alignment: .leading, spacing: 2) {
-                        highlightedExample
-                            .font(.callout)
-
-                        if !word.examplePronunciation.isEmpty {
-                            Text(word.examplePronunciation)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-
-                        if !word.exampleTranslation.isEmpty {
-                            Text(word.exampleTranslation)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-
-            Spacer()
-        }
     }
 
     /// Highlights the word inside the example sentence with a yellow background.

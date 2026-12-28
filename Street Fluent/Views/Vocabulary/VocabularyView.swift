@@ -15,16 +15,7 @@ struct VocabularyView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            // Title
-            HStack {
-                Text(AppStrings.vocabTitle)
-                    .font(.title.bold())
-                Spacer()
-            }
-            .padding(.horizontal)
-            .padding(.top, 8)
-
+        VStack(spacing: 20) {
             // Mode toggle
             ModeToggle(selected: $viewModel.selectedMode)
                 .padding(.horizontal)
@@ -40,9 +31,9 @@ struct VocabularyView: View {
                 AllWordsModeView(viewModel: viewModel, words: words)
                     .environment(\.modelContext, modelContext)
             }
-
-            Spacer(minLength: 0)
         }
+        .frame(maxHeight: .infinity, alignment: .top)
+        .background(Color.screenBackground)
         .onChange(of: words.map(\.wordId), initial: true) {
             withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) {
                 viewModel.sync(with: words)
