@@ -80,5 +80,14 @@
     "vocab.newWord.cancel": "Cancel",
     "vocab.example": "Example",
     "vocab.definition": "Definition",
-    "dictionary.noDefinition": "No definition found"
+    "dictionary.noDefinition": "No definition found",
+    "profile.title": "Profile",
+    "profile.placeholder": "Your settings and achievements will live here.",
+    "a11y.speakWord": "Speak word",
+    "a11y.bookmark": "Bookmark",
+    "a11y.language": "Language",
+    "language.zh": "Chinese",
+    "language.en": "English",
+    "language.ar": "Arabic",
+    "profile.comingSoon": "Profile is coming soon"
 }

@@ -13,7 +13,7 @@ struct ProfileButton: View {
                 .background(Color(.tertiarySystemFill), in: .circle)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Profile")
+        .accessibilityLabel(AppStrings.profileTitle)
     }
 }
 
@@ -21,11 +21,11 @@ struct ProfileButton: View {
 struct ProfileView: View {
     var body: some View {
         ContentUnavailableView(
-            "Profile is coming soon",
+            AppStrings.profileComingSoon,
             systemImage: "person.crop.circle",
-            description: Text("Your settings and achievements will live here.")
+            description: Text(AppStrings.profilePlaceholder)
         )
-        .navigationTitle("Profile")
+        .navigationTitle(AppStrings.profileTitle)
         .navigationBarTitleDisplayMode(.inline)
     }
 }

@@ -80,5 +80,14 @@
     "vocab.newWord.cancel": "إلغاء",
     "vocab.example": "مثال",
     "vocab.definition": "التعريف",
-    "dictionary.noDefinition": "لم يتم العثور على تعريف"
+    "dictionary.noDefinition": "لم يتم العثور على تعريف",
+    "profile.title": "الملف الشخصي",
+    "profile.placeholder": "ستظهر إعداداتك وإنجازاتك هنا.",
+    "a11y.speakWord": "نطق الكلمة",
+    "a11y.bookmark": "حفظ",
+    "a11y.language": "اللغة",
+    "language.zh": "الصينية",
+    "language.en": "الإنجليزية",
+    "language.ar": "العربية",
+    "profile.comingSoon": "الملف الشخصي قريبًا"
 }

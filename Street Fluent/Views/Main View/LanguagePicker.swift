@@ -11,9 +11,9 @@ struct LanguagePickerButton: View {
                 } label: {
                     // In iOS menus, Label's systemImage appears on the trailing (right) side
                     if language == settings.selectedLanguage {
-                        Label("\(language.flag) \(language.displayName)", systemImage: "checkmark")
+                        Label("\(language.flag) \(AppStrings.languageName(language))", systemImage: "checkmark")
                     } else {
-                        Text("\(language.flag) \(language.displayName)")
+                        Text("\(language.flag) \(AppStrings.languageName(language))")
                     }
                 }
             }
@@ -29,7 +29,7 @@ struct LanguagePickerButton: View {
             .overlay(Capsule().stroke(Color.gray.opacity(0.6), lineWidth: 1))
             .shadow(color: .black.opacity(0.1), radius: 2, y: 3)
         }
-        .accessibilityLabel("Language: \(settings.selectedLanguage.displayName)")
+        .accessibilityLabel("\(AppStrings.language): \(AppStrings.languageName(settings.selectedLanguage))")
     }
 }
 

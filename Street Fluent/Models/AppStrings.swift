@@ -18,6 +18,18 @@ enum AppStrings {
 
     static var noDefinition: String { L.string(for: "dictionary.noDefinition") }
 
+    // MARK: - Profile, accessibility, language names
+
+    static var profileTitle: String       { L.string(for: "profile.title") }
+    static var profileComingSoon: String  { L.string(for: "profile.comingSoon") }
+    static var profilePlaceholder: String { L.string(for: "profile.placeholder") }
+    static var speakWord: String          { L.string(for: "a11y.speakWord") }
+    static var bookmark: String           { L.string(for: "a11y.bookmark") }
+    static var language: String           { L.string(for: "a11y.language") }
+    static func languageName(_ language: TargetLanguage) -> String {
+        L.string(for: "language.\(language.rawValue)")
+    }
+
     // MARK: - Tabs
 
     static var tabHome: String       { L.string(for: "tabs.home") }

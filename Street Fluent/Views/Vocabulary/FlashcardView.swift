@@ -265,7 +265,7 @@ struct SpeakerButton: View {
                 .frame(width: 36, height: 36)
                 .background(Color(.systemGray5), in: Circle())
         }
-        .accessibilityLabel("Speak word")
+        .accessibilityLabel(AppStrings.speakWord)
     }
 }
 
@@ -281,7 +281,7 @@ struct BookmarkButton: View {
                 .foregroundStyle(Color(.label))
                 .frame(width: 36, height: 36)
         }
-        .accessibilityLabel("Bookmark")
+        .accessibilityLabel(AppStrings.bookmark)
         .accessibilityAddTraits(isBookmarked ? .isSelected : [])
     }
 }

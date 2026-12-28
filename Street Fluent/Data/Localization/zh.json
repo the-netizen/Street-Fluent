@@ -80,5 +80,14 @@
     "vocab.newWord.cancel": "取消",
     "vocab.example": "例句",
     "vocab.definition": "释义",
-    "dictionary.noDefinition": "未找到释义"
+    "dictionary.noDefinition": "未找到释义",
+    "profile.title": "个人资料",
+    "profile.placeholder": "你的设置和成就将显示在这里。",
+    "a11y.speakWord": "朗读单词",
+    "a11y.bookmark": "收藏",
+    "a11y.language": "语言",
+    "language.zh": "中文",
+    "language.en": "英语",
+    "language.ar": "阿拉伯语",
+    "profile.comingSoon": "个人资料即将推出"
 }
