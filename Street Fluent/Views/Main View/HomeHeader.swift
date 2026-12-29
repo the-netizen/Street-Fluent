@@ -16,12 +16,19 @@ struct HomeHeader: View {
     }
 }
 
-/// Flame + number of days. Gray at 0, yellow once a streak starts.
+/// Flame + number of days. Looks disabled at 0, yellow once a streak starts.
 struct StreakBadge: View {
     let count: Int
 
+    private var hasStreak: Bool { count > 0 }
+
+    // grey on grey reads as "not active yet", and adapts to light/dark mode
+    private var textColor: Color {
+        hasStreak ? Color.appAccent : Color.secondary
+    }
+
     private var backgroundColor: Color {
-        count > 0 ? Color.appAccent.opacity(0.3) : Color.primary.opacity(0.1)
+        hasStreak ? Color.appAccent.opacity(0.3) : Color(.systemGray6)
     }
 
     var body: some View {
@@ -30,7 +37,7 @@ struct StreakBadge: View {
             Text("\(count)").fontWeight(.bold)
         }
         .font(.subheadline)
-        .foregroundStyle(Color.appAccent)
+        .foregroundStyle(textColor)
         .padding(.horizontal, 14)
         .frame(minWidth: 73, minHeight: 40)
         .background(backgroundColor, in: Capsule())
