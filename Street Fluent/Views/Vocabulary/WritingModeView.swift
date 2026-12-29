@@ -24,18 +24,10 @@ struct WritingModeView: View {
         if words.isEmpty {
             emptyState
         } else {
-            VStack(spacing: 16) {
-                Text("\(viewModel.currentIndex) / \(viewModel.totalCount)")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .padding(.top, 12)
-
-                // takes whatever height is left between counter and buttons
-                FittedCard { size in cardStack(size: size) }
-                    .padding(.horizontal)
-
+            CardStudyLayout(counter: "\(viewModel.currentIndex) / \(viewModel.totalCount)") { size in
+                cardStack(size: size)
+            } controls: {
                 toolBar
-                    .padding(.bottom, 16)
             }
         }
     }
@@ -110,7 +102,7 @@ struct WritingModeView: View {
     // MARK: - Toolbar
 
     private var toolBar: some View {
-        HStack(spacing: 16) {
+        HStack(spacing: 10) {
             // Eye: toggle guide
             toolButton(icon: "eye", highlighted: showGuide) {
                 showGuide.toggle()
@@ -126,10 +118,8 @@ struct WritingModeView: View {
                 canvasView.undoManager?.redo()
             }
 
-            // Eraser toggle: switches between pen and stroke eraser
-            toolButton(icon: "eraser", highlighted: isErasing) {
-                isErasing.toggle()
-            }
+            // Pen / stroke eraser
+            PenEraserToggle(isErasing: $isErasing)
 
             // Done: save and advance
             Button {

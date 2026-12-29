@@ -19,21 +19,10 @@ struct ReviewModeView: View {
         if words.isEmpty {
             emptyState
         } else {
-            VStack(spacing: 16) {
-                // Counter: "3 / 19"
-                Text("\(viewModel.currentIndex) / \(viewModel.totalCount)")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .padding(.top, 12)
-
-                // Card stack
-                // takes whatever height is left between counter and buttons
-                FittedCard { size in cardStack(size: size) }
-                    .padding(.horizontal)
-
-                // Forgot / I Know It buttons
+            CardStudyLayout(counter: "\(viewModel.currentIndex) / \(viewModel.totalCount)") { size in
+                cardStack(size: size)
+            } controls: {
                 actionButtons
-                    .padding(.bottom, 16)
             }
         }
     }

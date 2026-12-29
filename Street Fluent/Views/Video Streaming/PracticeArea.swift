@@ -244,10 +244,7 @@ struct PracticeArea: View {
                             .foregroundStyle(Color(.systemBackground).opacity(0.75))
                     }
 
-                    Button { isErasing.toggle() } label: {
-                        Image(systemName: isErasing ? "eraser.fill" : "eraser")
-                            .foregroundStyle(Color(.systemBackground).opacity(isErasing ? 1 : 0.75))
-                    }
+                    PenEraserToggle(isErasing: $isErasing, size: 36)
                 }
                 .font(.title3)
                 .padding(.horizontal, 10)

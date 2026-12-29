@@ -89,5 +89,8 @@
     "language.zh": "中文",
     "language.en": "英语",
     "language.ar": "阿拉伯语",
-    "profile.comingSoon": "个人资料即将推出"
+    "profile.comingSoon": "个人资料即将推出",
+    "a11y.pen": "画笔",
+    "a11y.eraser": "橡皮擦",
+    "videos.searchPlaceholder": "搜索视频、主题…"
 }

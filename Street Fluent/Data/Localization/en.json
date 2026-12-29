@@ -89,5 +89,8 @@
     "language.zh": "Chinese",
     "language.en": "English",
     "language.ar": "Arabic",
-    "profile.comingSoon": "Profile is coming soon"
+    "profile.comingSoon": "Profile is coming soon",
+    "a11y.pen": "Pen",
+    "a11y.eraser": "Eraser",
+    "videos.searchPlaceholder": "Search videos, topics..."
 }

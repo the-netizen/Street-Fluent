@@ -89,5 +89,8 @@
     "language.zh": "الصينية",
     "language.en": "الإنجليزية",
     "language.ar": "العربية",
-    "profile.comingSoon": "الملف الشخصي قريبًا"
+    "profile.comingSoon": "الملف الشخصي قريبًا",
+    "a11y.pen": "القلم",
+    "a11y.eraser": "الممحاة",
+    "videos.searchPlaceholder": "ابحث عن فيديوهات ومواضيع…"
 }

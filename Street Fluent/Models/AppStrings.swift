@@ -30,6 +30,15 @@ enum AppStrings {
         L.string(for: "language.\(language.rawValue)")
     }
 
+    // MARK: - Writing tools
+
+    static var pen: String    { L.string(for: "a11y.pen") }
+    static var eraser: String { L.string(for: "a11y.eraser") }
+
+    // MARK: - Videos
+
+    static var searchVideos: String { L.string(for: "videos.searchPlaceholder") }
+
     // MARK: - Tabs
 
     static var tabHome: String       { L.string(for: "tabs.home") }

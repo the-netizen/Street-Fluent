@@ -15,11 +15,11 @@ struct VocabularyView: View {
     }
 
     var body: some View {
-        VStack(spacing: 20) {
+        VStack(spacing: 8) {
             // Mode toggle
             ModeToggle(selected: $viewModel.selectedMode)
                 .padding(.horizontal)
-                .padding(.top, 12)
+                .padding(.top, 4)
 
             // Content
             switch viewModel.selectedMode {
