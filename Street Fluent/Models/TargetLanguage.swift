@@ -29,6 +29,19 @@ enum TargetLanguage: String, Identifiable, CaseIterable, Codable{
         self == .english ? nil : word.applyingTransform(.toLatin, reverse: false)
     }
 
+    /// A word's level is saved as CEFR (A1...C2). This is how it's shown to a
+    /// learner of this language. Chinese uses the same HSK bands as the videos.
+    func levelLabel(forCEFR level: String) -> String {
+        guard self == .chinese else { return level }
+        switch level {
+        case "A1":             return "HSK 1-2"
+        case "A2":             return "HSK 3"
+        case "B1":             return "HSK 4"
+        case "B2", "C1", "C2": return "HSK 5-6"
+        default:               return level
+        }
+    }
+
     var speechLocale: String {
         switch self {
         case .chinese: return "zh-CN"

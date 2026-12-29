@@ -96,84 +96,56 @@ struct VocabFlashCard: View {
 
     var body: some View {
         ZStack {
-            // Main word — always centered, same size on both sides
-            Text(word.word)
-                .font(.system(size: 72))
-                .lineLimit(1)
-                .minimumScaleFactor(0.3)
-                .padding(.horizontal, 8)
+            // Top to bottom: pronunciation, word, definition. The example sits at
+            // the bottom. The pronunciation keeps its space on the front too,
+            // so the word doesn't move on flip.
+            VStack(spacing: 4) {
+                Text(word.pronunciation.isEmpty ? " " : word.pronunciation)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .opacity(isFlipped ? 1 : 0)
+                    .accessibilityHidden(!isFlipped)
 
-            // Front overlay: "tap to reveal" below the word
-            if !isFlipped {
-                VStack {
-                    Spacer()
-                    Divider()
-                        .padding(.horizontal, 24)
-                        .padding(.bottom, 4)
-                    Text(AppStrings.tapToReveal)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
-                .padding(.bottom, 16)
-            }
+                Text(word.word)
+                    .font(.system(size: 72))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.3)
+                    .padding(.horizontal, 8)
 
-            // Back overlay: pronunciation above, definition + example below
-            if isFlipped {
-                VStack(spacing: 4) {
-                    if !word.pronunciation.isEmpty {
-                        Text(word.pronunciation)
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                }
-                .padding(.top, 52)
-
-                VStack(spacing: 4) {
-                    Spacer()
-
+                if isFlipped {
                     Text(word.definitions.joined(separator: "; "))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                         .lineLimit(3)
 
-                    if !word.exampleSentence.isEmpty {
-                        Divider()
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 4)
-
-                        HStack(alignment: .top, spacing: 8) {
-                            SpeakerButton {
-                                WordSpeaker.shared.speak(word.exampleSentence)
-                            }
-
-                            VStack(alignment: .leading, spacing: 2) {
-                                highlightedExample
-                                    .font(.callout)
-
-                                if !word.examplePronunciation.isEmpty {
-                                    Text(word.examplePronunciation)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-
-                                if !word.exampleTranslation.isEmpty {
-                                    Text(word.exampleTranslation)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                            }
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    }
+                    Divider()
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 4)
                 }
-                .padding(.bottom, 8)
+
+                Spacer(minLength: 0)     // pushes what follows to the bottom
+
+                if !isFlipped {
+                    Divider()
+                        .padding(.horizontal, 24)
+                        .padding(.bottom, 4)
+                    Text(AppStrings.tapToReveal)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .padding(.bottom, 8)
+                } else if !word.exampleSentence.isEmpty {
+                    exampleRow
+                        .padding(.bottom, 8)
+                }
             }
+            .padding(.top, 52)
 
             // Speaker + bookmark overlaid at top
             VStack {
-                CardTopBar(text: word.word, isBookmarked: word.isBookmarked) {
+                CardTopBar(text: word.word, isBookmarked: word.isBookmarked,
+                           level: word.difficultyLevel) {
                     BookmarkStore.toggle(word, in: modelContext)
                 }
                 Spacer()
@@ -183,10 +155,38 @@ struct VocabFlashCard: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .cardSurface()
         .contentShape(.rect(cornerRadius: 20))
-        // fetch the example the first time the back of a card is opened
-        .task(id: isFlipped) {
-            if isFlipped { await WordEnricher.complete(word, in: modelContext) }
+        // fetch what's missing (level, example) as soon as the card is shown
+        .task(id: word.wordId) {
+            await WordEnricher.complete(word, in: modelContext)
         }
+    }
+
+    /// One example sentence: speaker, then sentence, pronunciation and translation.
+    /// (Its own view, so a second example can be added later.)
+    private var exampleRow: some View {
+        HStack(alignment: .top, spacing: 8) {
+            SpeakerButton {
+                WordSpeaker.shared.speak(word.exampleSentence)
+            }
+
+            VStack(alignment: .leading, spacing: 2) {
+                highlightedExample
+                    .font(.callout)
+
+                if !word.examplePronunciation.isEmpty {
+                    Text(word.examplePronunciation)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+
+                if !word.exampleTranslation.isEmpty {
+                    Text(word.exampleTranslation)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Highlights the word inside the example sentence with a yellow background.

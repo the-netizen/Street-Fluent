@@ -22,6 +22,13 @@ final class VocabularyViewModel {
 
     // MARK: - All Words helpers
 
+    /// Closes the word popup and opens Review with that word on top.
+    func practice(_ word: BookmarkedWords) {
+        deck.bringToFront(word.wordId)
+        selectedWord = nil
+        selectedMode = .review
+    }
+
     func filteredWords(from words: [BookmarkedWords]) -> [BookmarkedWords] {
         guard !searchText.isEmpty else { return words }
         let query = searchText.lowercased()

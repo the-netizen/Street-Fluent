@@ -44,6 +44,17 @@ final class FlashcardViewModel {
         }
     }
 
+    /// Makes this word the top card, e.g. after "Practice" in All words.
+    func bringToFront(_ wordId: String) {
+        if let index = queue.firstIndex(where: { $0.wordId == wordId }) {
+            queue.insert(queue.remove(at: index), at: 0)
+        } else {
+            // already answered this round: add it again
+            queue.insert(Card(wordId: wordId), at: 0)
+            roundSize += 1
+        }
+    }
+
     /// Records the answer (spaced repetition) and moves on to the next card.
     func review(_ card: Card, known: Bool, words: [BookmarkedWords]) {
         if let word = words.first(where: { $0.wordId == card.wordId }) {

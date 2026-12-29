@@ -51,7 +51,8 @@ struct WritingModeView: View {
 
             // Speaker + bookmark at top
             VStack {
-                CardTopBar(text: word.word, isBookmarked: word.isBookmarked) {
+                CardTopBar(text: word.word, isBookmarked: word.isBookmarked,
+                           level: word.difficultyLevel) {
                     BookmarkStore.toggle(word, in: modelContext)
                 }
                 Spacer()

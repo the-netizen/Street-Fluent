@@ -132,8 +132,7 @@ struct AllWordsModeView: View {
                     .frame(width: 320, height: 400)
 
                 Button {
-                    viewModel.selectedWord = nil
-                    viewModel.selectedMode = .review
+                    viewModel.practice(word)
                 } label: {
                     Text(AppStrings.vocabPractice)
                         .font(.subheadline.weight(.semibold))
@@ -215,29 +214,12 @@ struct WordRow: View {
                     .foregroundStyle(.primary)
 
                 if !word.difficultyLevel.isEmpty {
-                    Text(word.difficultyLevel)
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(difficultyColor(word.difficultyLevel),
-                                    in: RoundedRectangle(cornerRadius: 4))
+                    LevelBadge(level: word.difficultyLevel)
                 }
             }
         }
         .padding(.vertical, 10)
         .contentShape(Rectangle())
-    }
-
-    private func difficultyColor(_ level: String) -> Color {
-        switch level {
-        case "A1": return .green
-        case "A2": return .sage
-        case "B1": return .orange
-        case "B2": return .red
-        case "C1", "C2": return .purple
-        default:   return .gray
-        }
     }
 }
 

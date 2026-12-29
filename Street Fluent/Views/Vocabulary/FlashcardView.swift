@@ -48,7 +48,7 @@ struct FlashcardView: View {
                   peek: peek,
                   dragOffset: $dragOffset,
                   onSwipe: finishSwipe) { word, isTop in
-            FlashCard(word: word) { BookmarkStore.confirmRemoval(of: word, in: modelContext) }
+            FlashCard(word: word) { BookmarkStore.toggle(word, in: modelContext) }
                 .frame(width: cardWidth, height: cardHeight)
                 // waiting cards are slightly dimmed, like the grey cards in the design
                 .overlay(RoundedRectangle(cornerRadius: 20)
@@ -140,7 +140,7 @@ struct FlashCard: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            CardTopBar(text: word.word, isBookmarked: true, onBookmark: onBookmarkTap)
+            CardTopBar(text: word.word, isBookmarked: word.isBookmarked, onBookmark: onBookmarkTap)
 
             Spacer()
 
@@ -265,14 +265,48 @@ extension Binding where Value == CGSize {
 struct CardTopBar: View {
     let text: String          // what the speaker reads
     let isBookmarked: Bool
+    var level = ""            // "A1"..."C2"; empty = no badge
     let onBookmark: () -> Void
 
     var body: some View {
-        HStack {
+        HStack(alignment: .top) {
             SpeakerButton { WordSpeaker.shared.speak(text) }
             Spacer()
-            BookmarkButton(isBookmarked: isBookmarked, action: onBookmark)
+            VStack(alignment: .trailing, spacing: 2) {
+                BookmarkButton(isBookmarked: isBookmarked, action: onBookmark)
+
+                if !level.isEmpty {
+                    LevelBadge(level: level)
+                        .allowsHitTesting(false)   // so you can still draw under it
+                }
+            }
         }
+    }
+}
+
+/// Small coloured tag with a word's difficulty. The colour follows the CEFR
+/// level; the text follows the language (HSK for Chinese).
+struct LevelBadge: View {
+    let level: String
+
+    private var color: Color {
+        switch level {
+        case "A1": return .green
+        case "A2": return .sage
+        case "B1": return .orange
+        case "B2": return .red
+        case "C1", "C2": return .purple
+        default:   return .gray
+        }
+    }
+
+    var body: some View {
+        Text(AppSettings.shared.selectedLanguage.levelLabel(forCEFR: level))
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(color, in: RoundedRectangle(cornerRadius: 4))
     }
 }
 
