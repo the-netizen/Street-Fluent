@@ -1,126 +1,114 @@
 import SwiftUI
+import SwiftData
 
+/// Videos tab: search, level chips and a grid of videos.
 struct VideoBrowsing: View {
-    @State private var selectedLevel: ProficiencyLevel? = nil
-    @State private var selectedVideo: Video? = nil
-    @State private var videoToStream: Video? = nil
+    @State private var viewModel = VideoBrowsingViewModel()
+    @State private var selectedVideo: Video?
+    @State private var videoToStream: Video?
     @State private var showStreaming = false
-    private var settings = AppSettings.shared //to change videos based on language
+    @Query private var progress: [VideoProgress]
     private var repository = VideoRepository.shared
-    //    @Environment(\.dismiss) private var dismiss
-    
-    var filteredVideos: [Video] {
-        repository.videos(for: selectedLevel)
-            .filter { $0.language == settings.selectedLanguage }
-    }
-    
+
     // as many columns as fit: 2 on iPhone, more on iPad
-    let columns = [
-        GridItem(.adaptive(minimum: 160, maximum: 320), spacing: 16)
+    private let columns = [
+        GridItem(.adaptive(minimum: 160, maximum: 320), spacing: 10)
     ]
-    
+
     var body: some View {
         ScrollView {
-            VStack(spacing: 20) {
-                //filtering at top
-                FilterView(selectedLevel: $selectedLevel)
-                    .padding(.horizontal)
-                
-                if repository.isLoading {
-                    ProgressView()
-                        .padding(.top, 60)
-                } else if let errorMessage = repository.errorMessage {
-                    VStack(spacing: 8) {
-                        Text(errorMessage)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                        Button(AppStrings.retry) {
-                            Task { await repository.fetchVideos() }
-                        }
-                    }
-                    .padding(.top, 60)
-                } else {
-                    LazyVGrid(columns: columns, spacing: 20) {
-                        ForEach(filteredVideos) { video in
-                            VideoCard(video: video, style: .grid, showLevelBadge: selectedLevel == nil)
-                                .onTapGesture {
-                                    selectedVideo = video
-                                }
-                        }
-                    }//vgrid
+            VStack(spacing: 12) {
+                SearchField(prompt: AppStrings.searchVideos, text: $viewModel.searchText)
                     .padding(.horizontal, 16)
-                }
-            }//v
-            .padding(.vertical, 20)
+
+                FilterView(selectedLevel: $viewModel.selectedLevel)
+
+                content
+                    .padding(.top, 4)
+            }
+            .padding(.vertical, 8)
+            .readableWidth(1000)
         }
+        .scrollDismissesKeyboard(.immediately)
         .background(Color.screenBackground)
-//        .navigationTitle("Video Browsing")
-//        .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $selectedVideo) { video in
             VideoDescriptionSheet(video: video, startStreaming: $showStreaming, videoToStream: $videoToStream)
                 .presentationDetents([.medium, .large])
         }
         .navigationDestination(isPresented: $showStreaming) {
             if let video = videoToStream {
-                VideoStreaming(video: video)
+                VideoStreaming(video: video, startIndex: viewModel.item(for: video, progress: progress).startIndex)
                     .id(video.id) // create fresh view for each video id changed
             }
         }
     }
+
+    @ViewBuilder
+    private var content: some View {
+        if repository.isLoading {
+            ProgressView()
+                .padding(.top, 60)
+        } else if let errorMessage = repository.errorMessage {
+            VStack(spacing: 8) {
+                Text(errorMessage)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Button(AppStrings.retry) {
+                    Task { await repository.fetchVideos() }
+                }
+            }
+            .padding(.top, 60)
+        } else {
+            LazyVGrid(columns: columns, spacing: 10) {
+                ForEach(viewModel.videos) { video in
+                    Button { selectedVideo = video } label: {
+                        VideoGridCard(item: viewModel.item(for: video, progress: progress))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 16)
+        }
+    }
 }
 
+/// Row of level chips; "All" clears the filter.
 struct FilterView: View {
     @Binding var selectedLevel: ProficiencyLevel?
-    
+
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 12) {
-                FilterOption(
-                    title: AppStrings.all,
-//                    count: SampleData.videos.count,
-                    isSelected: selectedLevel == nil
-                ) {
+            HStack(spacing: 10) {
+                FilterOption(title: AppStrings.all, isSelected: selectedLevel == nil) {
                     selectedLevel = nil
                 }
 
-                // Level buttons
                 ForEach(ProficiencyLevel.allCases) { level in
-                    FilterOption(
-                        title: AppStrings.levelName(level),
-//                        count: SampleData.videoCount(for: level),
-                        isSelected: selectedLevel == level
-                    ) {
+                    FilterOption(title: AppStrings.levelName(level), isSelected: selectedLevel == level) {
                         selectedLevel = level
                     }
                 }
-            }//h
-        }//scroll
+            }
+        }
+        .contentMargins(.horizontal, 16, for: .scrollContent)
     }
 }
 
 struct FilterOption: View {
     let title: String
-//    let count: Int
     let isSelected: Bool
     let action: () -> Void
-    
+
     var body: some View {
         Button(action: action) {
-            HStack{
-                Text(title)
-                    .font(.subheadline)
-                    .fontWeight(isSelected ? .semibold : .regular)
-                
-//                Text("\(count)")
-//                    .font(.caption)
-//                    .foregroundColor(isSelected ? .white.opacity(0.8) : .secondary)
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            .background(isSelected ? Color.tangerine : Color.road.opacity(0.4))
-            .foregroundColor(.primary)
-            .cornerRadius(20)
+            Text(title)
+                .font(.caption.weight(isSelected ? .semibold : .regular))
+                .padding(.horizontal, 16)
+                .padding(.vertical, 9)
+                .foregroundStyle(isSelected ? Color.black : Color.primary)
+                .background(isSelected ? Color.appAccent : Color(.systemGray6), in: Capsule())
         }
+        .buttonStyle(.plain)
     }
 }
 
@@ -128,4 +116,5 @@ struct FilterOption: View {
     NavigationStack {
         VideoBrowsing()
     }
+    .modelContainer(for: VideoProgress.self, inMemory: true)
 }

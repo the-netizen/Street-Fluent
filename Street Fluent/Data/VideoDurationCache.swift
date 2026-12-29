@@ -1,29 +1,30 @@
 import Foundation
 import AVFoundation
 
-// Holds video durations once they've been read from the video file,
-// so scrolling a grid of VideoCards (or revisiting a screen) doesn't
-// re-fetch the same duration over and over.
+/// Remembers each video's length. It's read from the video file once,
+/// then saved in UserDefaults (good for small values like this).
 @Observable
 class VideoDurationCache {
     static let shared = VideoDurationCache()
-    private init() {}
 
-    private var cache: [String: TimeInterval] = [:]
+    private let storageKey = "videoDurations"
+    private var cache: [String: TimeInterval]   // keyed by video URL
 
-    func duration(for videoID: String) -> TimeInterval? {
-        cache[videoID]
+    private init() {
+        cache = UserDefaults.standard.dictionary(forKey: storageKey) as? [String: TimeInterval] ?? [:]
     }
 
-    func store(_ duration: TimeInterval, for videoID: String) {
-        cache[videoID] = duration
+    func duration(for video: Video) -> TimeInterval? {
+        cache[video.videoURL]
     }
 
     /// Reads the length from the video file, unless we already know it.
     func load(for video: Video) async {
-        guard cache[video.id] == nil, let url = URL(string: video.videoURL) else { return }
+        guard cache[video.videoURL] == nil, let url = URL(string: video.videoURL) else { return }
         // A missing duration label isn't worth an error message, so failures are ignored
-        guard let time = try? await AVURLAsset(url: url).load(.duration) else { return }
-        if time.seconds.isFinite { store(time.seconds, for: video.id) }
+        guard let time = try? await AVURLAsset(url: url).load(.duration),
+              time.seconds.isFinite else { return }
+        cache[video.videoURL] = time.seconds
+        UserDefaults.standard.set(cache, forKey: storageKey)
     }
 }

@@ -37,45 +37,12 @@ struct HomeVideoCard: View {
             .frame(width: 297, height: 138)
             .clipShape(.rect(cornerRadius: 10))
             .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(.white.opacity(0.3), lineWidth: 2))
-            .overlay(alignment: .bottomTrailing) {
-                durationBadge
-            }
             .overlay(alignment: .bottom) {
-                progressOverlay
-                    .padding(.horizontal, 2)
-                    .padding(.bottom, 2)
+                ThumbnailFooter(fraction: item.progressFraction) { DurationBadge(video: item.video) }
+                    .padding(6)
             }
             .padding(.top, 14)
             .frame(maxWidth: .infinity)
-    }
-
-    @ViewBuilder
-    private var durationBadge: some View {
-        if let duration = VideoDurationCache.shared.duration(for: item.video.id) {
-            Text(duration.minutesAndSeconds)
-                .font(.caption2)
-                .foregroundStyle(.black)
-                .padding(.horizontal, 5)
-                .padding(.vertical, 3)
-                .background(.white, in: .rect(cornerRadius: 10))
-                .padding(6)
-        }
-    }
-
-    @ViewBuilder
-    private var progressOverlay: some View {
-        if let fraction = item.progressFraction, fraction > 0 {
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule()
-                        .fill(Color.gray)
-                    Capsule()
-                        .fill(Color.sage)
-                        .frame(width: geo.size.width * fraction)
-                }
-            }
-            .frame(height: 4)
-        }
     }
 }
 
@@ -86,10 +53,10 @@ struct DifficultyTag: View {
     var body: some View {
         Text(AppStrings.levelName(level))
             .font(.caption2.weight(.medium))
-            .foregroundStyle(.black.opacity(0.8))
+            .foregroundStyle(Color.primary)
             .padding(.horizontal, 10)
             .padding(.vertical, 3)
-            .background(Color.sage.opacity(0.85), in: Capsule())
+            .background(Color.sage, in: Capsule())
             .overlay(Capsule().strokeBorder(.white.opacity(0.2), lineWidth: 0.5))
     }
 }

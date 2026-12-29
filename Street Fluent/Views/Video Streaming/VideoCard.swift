@@ -71,19 +71,8 @@ struct VideoCard: View {
 //                }
             }
             
-            if let duration = VideoDurationCache.shared.duration(for: video.id) {
-                Text(duration.minutesAndSeconds)
-                    .font(.caption2)
-                    .fontWeight(.bold)
-                    .padding(.vertical, 3)
-                    .foregroundColor(.white)
-                    .padding(.horizontal, 6)
-                    .background(
-                        RoundedRectangle(cornerRadius: 5)
-                            .fill(.black.opacity(0.5))
-                    )
-                    .padding(.bottom, 6)
-            }
+            DurationBadge(video: video)
+                .padding(.bottom, 6)
         }//z
     }//thumbnailView
 

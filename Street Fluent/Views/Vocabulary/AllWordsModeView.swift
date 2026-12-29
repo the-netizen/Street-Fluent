@@ -16,24 +16,9 @@ struct AllWordsModeView: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            // Search bar
-            HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass")
-                    .foregroundStyle(.secondary)
-                TextField(AppStrings.vocabSearch, text: $viewModel.searchText)
-                    .textFieldStyle(.plain)
-
-                if !viewModel.searchText.isEmpty {
-                    Button { viewModel.searchText = "" } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
-            .padding(10)
-            .background(Color(.systemGray6), in: RoundedRectangle(cornerRadius: 12))
-            .padding(.horizontal)
-            .padding(.top, 12)
+            SearchField(prompt: AppStrings.vocabSearch, text: $viewModel.searchText)
+                .padding(.horizontal)
+                .padding(.top, 12)
 
             ScrollView {
                 VStack(spacing: 16) {
@@ -148,7 +133,7 @@ struct AllWordsModeView: View {
 
                 Button {
                     viewModel.selectedWord = nil
-                    viewModel.selectedMode = .writing
+                    viewModel.selectedMode = .review
                 } label: {
                     Text(AppStrings.vocabPractice)
                         .font(.subheadline.weight(.semibold))

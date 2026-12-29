@@ -1,9 +1,12 @@
 import SwiftUI
 
-/// Loads a video's thumbnail, using ImageCache so it only downloads once.
+/// Shows a video's thumbnail, using ImageCache so it only downloads once.
 /// It fills whatever frame the parent gives it.
 struct VideoThumbnail: View {
     let video: Video
+
+    @State private var downloaded: UIImage?
+    @State private var failed = false
 
     var body: some View {
         // Color.clear takes the parent's size; the image fills it and gets clipped.
@@ -11,28 +14,22 @@ struct VideoThumbnail: View {
             .overlay { thumbnail }
             .clipped()
             .accessibilityHidden(true)
+            .task(id: video.thumbnailURL) {
+                guard ImageCache.shared.savedImage(for: video.thumbnailURL) == nil else { return }
+                downloaded = await ImageCache.shared.download(video.thumbnailURL)
+                failed = downloaded == nil
+            }
     }
 
     @ViewBuilder
     private var thumbnail: some View {
-        if let cached = ImageCache.shared.image(for: video.thumbnailURL) {
-            cached.resizable().scaledToFill()
-        } else if let url = URL(string: video.thumbnailURL) {
-            AsyncImage(url: url) { phase in
-                switch phase {
-                case .success(let image):
-                    image
-                        .resizable()
-                        .scaledToFill()
-                        .onAppear { ImageCache.shared.store(image, for: video.thumbnailURL) }
-                case .empty:
-                    Color.gray.opacity(0.1).overlay { ProgressView() }
-                default:
-                    placeholder
-                }
-            }
-        } else {
+        // a saved copy shows on the very first frame, with no spinner
+        if let image = ImageCache.shared.savedImage(for: video.thumbnailURL) ?? downloaded {
+            Image(uiImage: image).resizable().scaledToFill()
+        } else if failed || URL(string: video.thumbnailURL) == nil {
             placeholder
+        } else {
+            Color.gray.opacity(0.1).overlay { ProgressView() }
         }
     }
 
