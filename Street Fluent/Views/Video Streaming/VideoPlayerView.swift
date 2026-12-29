@@ -4,7 +4,6 @@ import SwiftData
 
 struct VideoPlayerView: View {
     var viewModel: VideoViewModel
-    @Environment(\.modelContext) private var modelContext
     
     var body: some View {
         VStack(spacing: 0){
@@ -39,11 +38,7 @@ struct VideoPlayerView: View {
             HStack(spacing: 4) {
                 ForEach(Array(viewModel.currentWords.enumerated()), id: \.offset) { index, word in
                     Button {
-                        if viewModel.selectedWord?.id == word.id {
-                            viewModel.selectedWord = nil
-                        } else {
-                            viewModel.selectedWord = word
-                        }
+                        viewModel.toggleSelection(of: word)
                     } label: {
                         Text(word.word)
                             .font(.title3)
@@ -72,11 +67,8 @@ struct VideoPlayerView: View {
                     .padding(10)
                 
                 if let word = viewModel.selectedWord {
-                    DictionaryPopup(word: word) {
-                        viewModel.selectedWord = nil
-                    }
+                    DictionaryPopup(word: word)
                     .id(word.id)
-                    .environment(\.modelContext, modelContext)
                     .frame(height: 50)
                 }
             }

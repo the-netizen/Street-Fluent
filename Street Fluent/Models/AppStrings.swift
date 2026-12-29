@@ -67,9 +67,6 @@ enum AppStrings {
 
     // MARK: - Video actions
 
-    static var watch: String      { L.string(for: "video.watch") }
-    static var resume: String     { L.string(for: "video.resume") }
-    static var watchAgain: String { L.string(for: "video.watchAgain") }
     static var start: String      { L.string(for: "video.start") }
     static var retry: String      { L.string(for: "video.retry") }
     static var transcript: String { L.string(for: "video.transcript") }
@@ -124,7 +121,6 @@ enum AppStrings {
 
     // MARK: - Vocabulary
 
-    static var vocabTitle: String         { L.string(for: "vocab.title") }
     static var vocabReview: String        { L.string(for: "vocab.review") }
     static var vocabWriting: String       { L.string(for: "vocab.writing") }
     static var vocabAllWords: String      { L.string(for: "vocab.allWords") }
@@ -139,9 +135,6 @@ enum AppStrings {
     static var vocabNoWordsYet: String    { L.string(for: "vocab.noWordsYet") }
     static var vocabNoWordsHint: String   { L.string(for: "vocab.noWordsHint") }
     static var vocabNoResults: String     { L.string(for: "vocab.noResults") }
-    static var vocabDone: String          { L.string(for: "vocab.done") }
-    static var vocabExample: String       { L.string(for: "vocab.example") }
-    static var vocabDefinition: String    { L.string(for: "vocab.definition") }
 
     // New word flow
     static var newWordTitle: String              { L.string(for: "vocab.newWord.title") }

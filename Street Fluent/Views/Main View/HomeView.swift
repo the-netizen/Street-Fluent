@@ -6,8 +6,6 @@ import SwiftData
 struct HomeView: View {
     @State private var viewModel = HomeViewModel()
     @State private var selectedVideo: Video?        // triggers description sheet
-    @State private var videoToStream: Video?         // set by sheet's "Start Session"
-    @State private var showStreaming = false
 
     @Query private var progress: [VideoProgress]
     @Query private var sessions: [VideoSession]
@@ -42,27 +40,7 @@ struct HomeView: View {
         }
         .background(Color.screenBackground)
         .toolbar(.hidden, for: .navigationBar)
-        .sheet(item: $selectedVideo) { video in
-            VideoDescriptionSheet(
-                video: video,
-                startStreaming: $showStreaming,
-                videoToStream: $videoToStream
-            )
-            .presentationDetents([.medium, .large])
-        }
-        .navigationDestination(isPresented: $showStreaming) {
-            if let video = videoToStream {
-                VideoStreaming(video: video, startIndex: startIndex(for: video.id))
-                    .id(video.id)
-            }
-        }
-    }
-
-    /// Looks up saved progress so returning users auto-resume.
-    private func startIndex(for videoID: String) -> Int {
-        guard let saved = progress.first(where: { $0.videoID == videoID }),
-              !saved.isFinished else { return 0 }
-        return saved.dialogueIndex
+        .videoLauncher(selection: $selectedVideo)
     }
 }
 

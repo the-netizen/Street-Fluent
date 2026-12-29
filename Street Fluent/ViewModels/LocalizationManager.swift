@@ -32,16 +32,9 @@ final class LocalizationManager {
         return cachedStrings[key] ?? key
     }
 
-    /// Formatted string with one `Int` placeholder (`%d`).
-    func string(for key: String, _ arg: Int) -> String {
-        let template = string(for: key)
-        return String(format: template, arg)
-    }
-
-    /// Formatted string with two `Int` placeholders.
-    func string(for key: String, _ arg1: Int, _ arg2: Int) -> String {
-        let template = string(for: key)
-        return String(format: template, arg1, arg2)
+    /// Formatted string with `Int` placeholders (`%d`).
+    func string(for key: String, _ args: Int...) -> String {
+        String(format: string(for: key), arguments: args)
     }
 
     // MARK: - Loading

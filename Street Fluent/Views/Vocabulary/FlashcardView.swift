@@ -13,7 +13,6 @@ struct FlashcardView: View {
 
     private let cardWidth: CGFloat = 286
     private let cardHeight: CGFloat = 220
-    private let swipeThreshold: CGFloat = 100
     private let peek: CGFloat = 40   // sideways shift per step behind the top card
 
     private var words: [BookmarkedWords] {
@@ -35,7 +34,7 @@ struct FlashcardView: View {
         }
         .onChange(of: words.map(\.wordId), initial: true) {
             // animated so cards slide into place if a bookmark is deleted
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) {
+            withAnimation(.cardSlide) {
                 viewModel.sync(with: words)
             }
         }
@@ -44,35 +43,16 @@ struct FlashcardView: View {
     // MARK: - Card stack
 
     private var cardStack: some View {
-        let cards = viewModel.visibleCards(from: words)
-
-        return ZStack {
-            // Every card is a real FlashCard placed by its depth in the queue.
-            // Changing the queue just moves each card to its new slot, so one
-            // spring animation gives the sliding effect.
-            ForEach(Array(cards.enumerated()), id: \.element.card.id) { depth, item in
-                let isTop = depth == 0
-                // depth + reviewCount never changes for a card, so its side never flips
-                let side: CGFloat = (depth + viewModel.reviewCount) % 2 == 0 ? -1 : 1
-
-                FlashCard(word: item.word) { askToRemove(item.word) }
-                    .frame(width: cardWidth, height: cardHeight)
-                    // waiting cards are slightly dimmed, like the grey cards in the design
-                    .overlay(RoundedRectangle(cornerRadius: 20)
-                        .fill(Color.black.opacity(isTop ? 0 : 0.07)))
-                    .scaleEffect(isTop ? 1 : 0.92)
-                    .offset(x: isTop ? dragOffset.width : side * peek,
-                            y: isTop ? dragOffset.height : 0)
-                    .rotationEffect(.degrees(isTop ? Double(dragOffset.width) / 20 : 0))
-                    .opacity(depth >= 3 ? 0 : 1)        // 4th card only waits off-stage
-                    .allowsHitTesting(isTop)
-                    .zIndex(-Double(depth))
-                    .transition(.identity)
-                    .gesture(swipeGesture(for: item.card), including: isTop ? .all : .none)
-                    .accessibilityHidden(!isTop)
-                    .accessibilityAction(named: AppStrings.iKnowIt) { if isTop { finishSwipe(item.card, known: true) } }
-                    .accessibilityAction(named: AppStrings.iForgotIt) { if isTop { finishSwipe(item.card, known: false) } }
-            }
+        CardStack(cards: viewModel.visibleCards(from: words),
+                  reviewCount: viewModel.reviewCount,
+                  peek: peek,
+                  dragOffset: $dragOffset,
+                  onSwipe: finishSwipe) { word, isTop in
+            FlashCard(word: word) { BookmarkStore.confirmRemoval(of: word, in: modelContext) }
+                .frame(width: cardWidth, height: cardHeight)
+                // waiting cards are slightly dimmed, like the grey cards in the design
+                .overlay(RoundedRectangle(cornerRadius: 20)
+                    .fill(Color.black.opacity(isTop ? 0 : 0.07)))
         }
         .frame(maxWidth: .infinity)
         .frame(height: cardHeight + 32)
@@ -84,48 +64,12 @@ struct FlashcardView: View {
         }
     }
 
-    private func swipeGesture(for card: FlashcardViewModel.Card) -> some Gesture {
-        DragGesture(minimumDistance: 20)
-            .onChanged { value in
-                dragOffset = CGSize(width: value.translation.width,
-                                    height: value.translation.height * 0.3)
-            }
-            .onEnded { value in
-                if abs(value.translation.width) > swipeThreshold {
-                    finishSwipe(card, known: value.translation.width > 0)
-                } else {
-                    withAnimation(.spring(response: 0.3)) { dragOffset = .zero }
-                }
-            }
-    }
-
     private func finishSwipe(_ card: FlashcardViewModel.Card, known: Bool) {
-        // 1) fly the top card off screen
-        withAnimation(.easeOut(duration: 0.2)) {
-            dragOffset = CGSize(width: known ? 500 : -500, height: 0)
-        } completion: {
-            // 2) remove it and slide the next card into the centre in one spring
-            dragOffset = .zero
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) {
+        $dragOffset.flingCard(known: known) {
+            withAnimation(.cardSlide) {
                 viewModel.review(card, known: known, words: words)
             }
         }
-    }
-
-    /// Asks first; the word is only deleted if the user confirms.
-    private func askToRemove(_ word: BookmarkedWords) {
-        PopupCenter.shared.confirm(ConfirmationRequest(
-            title: AppStrings.removeBookmarkTitle,
-            message: AppStrings.removeBookmarkMessage,
-            confirmTitle: AppStrings.removeBookmarkConfirm,
-            cancelTitle: AppStrings.removeBookmarkKeep,
-            onConfirm: { unbookmark(word) }
-        ))
-    }
-
-    /// Deleting the bookmark removes the word from the deck; sync() drops its card.
-    private func unbookmark(_ word: BookmarkedWords) {
-        withAnimation { modelContext.delete(word) }
     }
 
     private func swipeHint(_ text: String, color: Color, amount: CGFloat) -> some View {
@@ -156,11 +100,7 @@ struct FlashcardView: View {
             }
 
             VStack(spacing: 4) {
-                HStack {
-                    SpeakerButton(action: {})
-                    Spacer()
-                    BookmarkButton(isBookmarked: false, action: {})
-                }
+                CardTopBar(text: "", isBookmarked: false, onBookmark: {})
 
                 Spacer()
 
@@ -200,11 +140,7 @@ struct FlashCard: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                SpeakerButton { WordSpeaker.shared.speak(word.word) }
-                Spacer()
-                BookmarkButton(isBookmarked: true, action: onBookmarkTap)
-            }
+            CardTopBar(text: word.word, isBookmarked: true, onBookmark: onBookmarkTap)
 
             Spacer()
 
@@ -251,7 +187,94 @@ struct FlashCard: View {
     }
 }
 
+// MARK: - Card stack
+
+/// The pile of cards: the top one in the middle, the next ones peeking out left and right.
+/// Changing the queue just moves each card to its new place, so one spring animation
+/// gives the sliding effect. Used by Daily review, Review and Writing.
+struct CardStack<Content: View>: View {
+    let cards: [FlashcardViewModel.VisibleCard]
+    let reviewCount: Int
+    var peek: CGFloat = 30                              // sideways shift of waiting cards
+    var dragOffset: Binding<CGSize> = .constant(.zero)  // how far the top card is dragged
+    var onSwipe: ((FlashcardViewModel.Card, _ known: Bool) -> Void)? = nil   // nil = no swiping
+    @ViewBuilder var content: (BookmarkedWords, _ isTop: Bool) -> Content
+
+    private let swipeThreshold: CGFloat = 100
+
+    var body: some View {
+        ZStack {
+            ForEach(Array(cards.enumerated()), id: \.element.card.id) { depth, item in
+                let isTop = depth == 0
+                let drag = isTop ? dragOffset.wrappedValue : .zero
+                // depth + reviewCount never changes for a card, so its side never flips
+                let side: CGFloat = (depth + reviewCount) % 2 == 0 ? -1 : 1
+
+                content(item.word, isTop)
+                    .scaleEffect(isTop ? 1 : 0.92)
+                    .offset(x: isTop ? drag.width : side * peek, y: drag.height)
+                    .rotationEffect(.degrees(Double(drag.width) / 20))
+                    .opacity(depth >= 3 ? 0 : 1)        // 4th card only waits off-stage
+                    .allowsHitTesting(isTop)
+                    .zIndex(-Double(depth))
+                    .transition(.identity)
+                    .gesture(swipeGesture(for: item.card),
+                             including: isTop ? (onSwipe == nil ? .subviews : .all) : .none)
+                    .accessibilityHidden(!isTop)
+                    .accessibilityActions {             // swiping, for VoiceOver users
+                        if isTop, let onSwipe {
+                            Button(AppStrings.iKnowIt) { onSwipe(item.card, true) }
+                            Button(AppStrings.iForgotIt) { onSwipe(item.card, false) }
+                        }
+                    }
+            }
+        }
+    }
+
+    private func swipeGesture(for card: FlashcardViewModel.Card) -> some Gesture {
+        DragGesture(minimumDistance: 20)
+            .onChanged { value in
+                dragOffset.wrappedValue = CGSize(width: value.translation.width,
+                                                 height: value.translation.height * 0.3)
+            }
+            .onEnded { value in
+                if abs(value.translation.width) > swipeThreshold {
+                    onSwipe?(card, value.translation.width > 0)
+                } else {
+                    withAnimation(.spring(response: 0.3)) { dragOffset.wrappedValue = .zero }
+                }
+            }
+    }
+}
+
+extension Binding where Value == CGSize {
+    /// Flies the top card off screen, then calls `answer` to bring in the next one.
+    func flingCard(known: Bool, then answer: @escaping () -> Void) {
+        withAnimation(.easeOut(duration: 0.2)) {
+            wrappedValue = CGSize(width: known ? 500 : -500, height: 0)
+        } completion: {
+            wrappedValue = .zero
+            answer()
+        }
+    }
+}
+
 // MARK: - Reusable buttons
+
+/// Speaker on the left, bookmark on the right: the top of every word card.
+struct CardTopBar: View {
+    let text: String          // what the speaker reads
+    let isBookmarked: Bool
+    let onBookmark: () -> Void
+
+    var body: some View {
+        HStack {
+            SpeakerButton { WordSpeaker.shared.speak(text) }
+            Spacer()
+            BookmarkButton(isBookmarked: isBookmarked, action: onBookmark)
+        }
+    }
+}
 
 /// Circle button with a speaker icon.
 struct SpeakerButton: View {

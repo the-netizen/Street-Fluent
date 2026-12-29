@@ -21,12 +21,8 @@ struct HomeVideoSection: View {
             } else if isLoading {
                 ProgressView().frame(height: 220)
             } else if let errorMessage {
-                VStack(spacing: 12) {
-                    Text(errorMessage).foregroundStyle(.secondary)
-                    Button(AppStrings.retry, action: onRetry)
-                }
-                .font(.subheadline)
-                .frame(height: 220)
+                LoadErrorView(message: errorMessage, onRetry: onRetry)
+                    .frame(height: 220)
             } else {
                 Text(data.emptyMessage)
                     .font(.subheadline)
@@ -52,5 +48,19 @@ struct HomeVideoSection: View {
         }
         .contentMargins(.horizontal, 32, for: .scrollContent)
         .scrollTargetBehavior(.viewAligned) // snaps to a card
+    }
+}
+
+/// "Couldn't load" message with a Retry button. Used by Home and Videos.
+struct LoadErrorView: View {
+    let message: String
+    let onRetry: () -> Void
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Text(message).foregroundStyle(.secondary)
+            Button(AppStrings.retry, action: onRetry)
+        }
+        .font(.subheadline)
     }
 }

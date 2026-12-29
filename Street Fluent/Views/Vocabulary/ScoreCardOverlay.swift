@@ -73,37 +73,33 @@ struct ScoreCardOverlay: View {
             }
             
             HStack(spacing: 12) {
-                Button(action: {
+                cardButton(AppStrings.tryAgain, color: .tangerine) {
                     viewModel.showScoreCard = false
                     viewModel.restartVideo()
-                }) {
-                    Text(AppStrings.tryAgain)
-                        .fontWeight(.semibold)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                        .background(Color.tangerine)
-                        .foregroundStyle(.white)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
                 }
-                
-                Button(action: {
+
+                cardButton(AppStrings.done, color: .sage) {
                     viewModel.showScoreCard = false
                     //save the score to display on mainView
                     viewModel.saveSession(in: modelContext)
                     dismiss()
-                }) {
-                    Text(AppStrings.done)
-                        .fontWeight(.semibold)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                        .background(Color.sage)
-                        .foregroundStyle(.white)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
                 }
             }//h
         }
     }
     
+    private func cardButton(_ title: String, color: Color,
+                            action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .fontWeight(.semibold)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
+                .background(color, in: RoundedRectangle(cornerRadius: 12))
+                .foregroundStyle(.white)
+        }
+    }
+
     private func statRow(label: String, value: String) -> some View {
         HStack {
             Text(label).foregroundStyle(.secondary)

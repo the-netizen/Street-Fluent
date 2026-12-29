@@ -8,7 +8,6 @@ class VideoViewModel {
     var player: AVPlayer?
     var isBuffering = false
     var isVideoPaused = false      // auto-paused at a dialogue boundary
-    var isUserPaused = false       // user manually tapped pause
     var isPlaying = false
     var currentDialogueIndex = 0
     private var isSeekingManually = false
@@ -29,7 +28,6 @@ class VideoViewModel {
     var showScoreCard = false
     var sessionComplete = false
 
-    var currentSubtitle = ""
     var currentTranslation = ""
     var currentWords: [Vocabulary] = []
     var currentWordsIndex: Int = 0
@@ -67,10 +65,6 @@ class VideoViewModel {
 
     var hasDialogues: Bool {
         !video.dialogues.isEmpty
-    }
-
-    var dialogueProgress: String {
-        "\(currentDialogueIndex + 1) / \(video.dialogues.count)"
     }
 
     var overallScore: Int {
@@ -190,7 +184,6 @@ class VideoViewModel {
     func play() {
         player?.play()
         isPlaying = true
-        isUserPaused = false
     }
 
     func pause() {
@@ -199,13 +192,39 @@ class VideoViewModel {
     }
 
     func togglePlayPause() {
-        if isPlaying {
-            pause()
-            isUserPaused = true
-        } else {
-            play()
-            isUserPaused = false
+        isPlaying ? pause() : play()
+    }
+
+    // ----- What the practice buttons do
+
+    func toggleMode() {
+        mode = mode == .speaking ? .writing : .speaking
+    }
+
+    /// Back / forward step by sentence when speaking, by word when writing.
+    func goBack() {
+        mode == .speaking ? goToPreviousDialogue() : goToPreviousWord()
+    }
+
+    func goForward() {
+        mode == .speaking ? skipToNextDialogue() : skipToNextWord()
+    }
+
+    func toggleRecording() {
+        switch recordingState {
+        case .idle:      startRecording()
+        case .recording: stopRecording()
+        case .finished:  break
         }
+    }
+
+    func togglePlayback() {
+        isPlayingBack ? stopPlayback() : startPlayback()
+    }
+
+    /// Tapping a subtitle word opens its popup; tapping it again closes it.
+    func toggleSelection(of word: Vocabulary) {
+        selectedWord = selectedWord?.id == word.id ? nil : word
     }
 
     // ----- Dialogue navigation
@@ -225,10 +244,6 @@ class VideoViewModel {
         showScoreCard = true
     }
 
-    func replayCurrentDialogue() {
-        navigateToDialogue(at: currentDialogueIndex)
-    }
-
     func goToPreviousDialogue() {
         navigateToDialogue(at: max(0, currentDialogueIndex - 1))
     }
@@ -238,7 +253,6 @@ class VideoViewModel {
 
         resetRecording()
         isVideoPaused = false
-        isUserPaused = false
         isSeekingManually = true
 
         currentDialogueIndex = index
@@ -273,15 +287,12 @@ class VideoViewModel {
 
     private func updateSubtitles() {
         currentWordsIndex = 0
-        clearCanvas()
         selectedWord = nil
         guard let dialogue = currentDialogue else {
-            currentSubtitle = ""
             currentTranslation = ""
             currentWords = []
             return
         }
-        currentSubtitle = dialogue.originalText
         currentTranslation = dialogue.translatedText
         currentWords = dialogue.words
     }
@@ -404,16 +415,12 @@ class VideoViewModel {
         }
     }
 
-    // ----- Writing mode (PencilKit handles canvas state; this is a no-op
-    // kept so navigation methods that call it still compile)
-
-    func clearCanvas() {}
+    // ----- Word by word (writing mode)
 
     func skipToNextWord() {
         guard let dialogue = currentDialogue else { return }
         if currentWordsIndex < dialogue.words.count - 1 {
             currentWordsIndex += 1
-            clearCanvas()
         } else {
             currentWordsIndex = 0
             skipToNextDialogue()
@@ -423,7 +430,6 @@ class VideoViewModel {
     func goToPreviousWord() {
         if currentWordsIndex > 0 {
             currentWordsIndex -= 1
-            clearCanvas()
         } else {
             goToPreviousDialogue()
         }

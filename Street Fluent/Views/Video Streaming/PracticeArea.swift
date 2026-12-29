@@ -43,11 +43,7 @@ struct PracticeArea: View {
     private var controlBar: some View {
         HStack {
             //back
-            Button {
-                viewModel.mode == .speaking
-                    ? viewModel.goToPreviousDialogue()
-                    : viewModel.goToPreviousWord()
-            } label: {
+            Button { viewModel.goBack() } label: {
                 Image(systemName: "backward.fill")
             }
 
@@ -61,11 +57,7 @@ struct PracticeArea: View {
             Spacer()
             
             //forward
-            Button {
-                viewModel.mode == .speaking
-                    ? viewModel.skipToNextDialogue()
-                    : viewModel.skipToNextWord()
-            } label: {
+            Button { viewModel.goForward() } label: {
                 Image(systemName: "forward.fill")
             }
         }
@@ -85,29 +77,12 @@ struct PracticeArea: View {
                 recordingPlayback
             }
 
-            // Dialogue counter always in the same corner regardless of state
-//            VStack {
-//                Spacer()
-//                if viewModel.hasDialogues {
-//                    Text(viewModel.dialogueProgress)
-//                        .font(.caption2)
-//                        .foregroundStyle(.tertiary)
-//                        .padding(.bottom, 8)
-//                }
-//            }
         }
-//        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private var micButton: some View {
-        Button {
-            switch viewModel.recordingState {
-            case .idle:      viewModel.startRecording()
-            case .recording: viewModel.stopRecording()
-            case .finished:  break
-            }
-        } label: {
-            Image(systemName: recordingIcon)
+        Button { viewModel.toggleRecording() } label: {
+            Image(systemName: viewModel.recordingState == .recording ? "stop.circle.fill" : "mic.fill")
                 .font(.system(size: 80))
                 .foregroundColor(.tangerine)
         }
@@ -115,18 +90,9 @@ struct PracticeArea: View {
         .opacity(viewModel.isVideoPaused ? 1 : 0.3)
     }
 
-    private var recordingIcon: String {
-        switch viewModel.recordingState {
-        case .idle:      return "mic.fill"
-        case .recording: return "stop.circle.fill"
-        case .finished:  return "mic.fill"
-        }
-    }
-
     private var recordingPlayback: some View {
         VStack(spacing: 8) {
             // Score
-//            ZStack {
                 if let score = viewModel.currentDialogueScore {
                     Text("\(score)%")
                         .font(.title2)
@@ -141,11 +107,7 @@ struct PracticeArea: View {
             // Waveform + playback button
             HStack {
                 if viewModel.recordingState == .finished {
-                    Button {
-                        viewModel.isPlayingBack
-                            ? viewModel.stopPlayback()
-                            : viewModel.startPlayback()
-                    } label: {
+                    Button { viewModel.togglePlayback() } label: {
                         Image(systemName: viewModel.isPlayingBack
                               ? "pause.circle.fill"
                               : "play.circle.fill")
@@ -173,7 +135,6 @@ struct PracticeArea: View {
                 )
             }//h
             .frame(maxHeight: 200)
-//            .frame(height: 100)
             .padding(.horizontal, 20)
             Spacer()
             
@@ -255,14 +216,8 @@ struct PracticeArea: View {
                 // Done: keep this attempt and move to the next word
                 HStack {
                     Spacer()
-                    Button { saveAndContinue() } label: {
-                        Image(systemName: "checkmark")
-                            .font(.title3.weight(.semibold))
-                            .foregroundStyle(.black)
-                            .frame(width: 44, height: 44)
-                            .background(Color.appAccent, in: Circle())
-                    }
-                    .padding(10)
+                    DoneButton(size: 44, action: saveAndContinue)
+                        .padding(10)
                 }
             }
         }

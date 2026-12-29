@@ -5,7 +5,6 @@ import SwiftData
 struct VocabularyView: View {
     @Query(sort: \BookmarkedWords.dateBookmarked, order: .reverse)
     private var allBookmarks: [BookmarkedWords]
-    @Environment(\.modelContext) private var modelContext
 
     @State private var viewModel = VocabularyViewModel()
     private var settings = AppSettings.shared
@@ -29,15 +28,85 @@ struct VocabularyView: View {
                 WritingModeView(viewModel: viewModel, words: words)
             case .allWords:
                 AllWordsModeView(viewModel: viewModel, words: words)
-                    .environment(\.modelContext, modelContext)
             }
         }
         .frame(maxHeight: .infinity, alignment: .top)
         .background(Color.screenBackground)
         .onChange(of: words.map(\.wordId), initial: true) {
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) {
-                viewModel.sync(with: words)
+            withAnimation(.cardSlide) {
+                viewModel.deck.sync(with: words)
             }
+        }
+    }
+}
+
+// MARK: - Study deck (Review and Writing)
+
+/// Counter, card, then controls, packed toward the top so the card and buttons
+/// sit comfortably under the thumb. Shows the empty state when there are no words.
+struct StudyDeck<Card: View, Controls: View>: View {
+    let deck: FlashcardViewModel
+    let isEmpty: Bool
+    @ViewBuilder var card: (CGSize) -> Card
+    @ViewBuilder var controls: Controls
+
+    @Environment(\.horizontalSizeClass) private var sizeClass
+
+    var body: some View {
+        if isEmpty {
+            emptyState
+        } else {
+            VStack(spacing: 0) {
+                Text("\(deck.currentIndex) / \(deck.roundSize)")
+                    .font(.headline)
+                    .foregroundStyle(.secondary)
+
+                // the biggest card that fits the free space
+                GeometryReader { geo in
+                    card(cardSize(in: geo.size))
+                        .frame(width: geo.size.width, height: geo.size.height)
+                }
+                .padding(.horizontal)
+                .frame(maxHeight: sizeClass == .regular ? 580 : 420)   // iPad : iPhone
+                .padding(.top, 12)
+                .layoutPriority(1)     // the card gets the space before the gap below
+
+                controls
+                    .padding(.top, 20)
+
+                Spacer(minLength: 48)      // breathing room above the tab bar
+            }
+        }
+    }
+
+    private func cardSize(in space: CGSize) -> CGSize {
+        let design = CGSize(width: 320, height: 420)   // size in Figma
+        // the extra 48 leaves room for the cards peeking out on the sides
+        let scale = min((space.width - 48) / design.width,
+                        space.height / design.height,
+                        1.4)                           // don't get huge on iPad
+        return CGSize(width: max(0, design.width * scale),
+                      height: max(0, design.height * scale))
+    }
+
+    private var emptyState: some View {
+        VStack(spacing: 16) {
+            Text("0 / 0")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .padding(.top, 12)
+
+            Spacer()
+
+            Text(AppStrings.vocabNoWordsYet)
+                .font(.title3.weight(.medium))
+            Text(AppStrings.vocabNoWordsHint)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 40)
+
+            Spacer()
         }
     }
 }

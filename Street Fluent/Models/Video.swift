@@ -14,15 +14,10 @@ struct Video: Identifiable, Codable {
     let dialogues: [Dialogue]       // Ordered list of dialogue segments
     let isFeatured: Bool            // Show on home screen
     let dateAdded: Date
-    var duration: TimeInterval = 0 // read from video file directly
     
     /// How many different words the video teaches.
     var wordCount: Int {
         Set(dialogues.flatMap { $0.words.map(\.id) }).count
-    }
-    
-    var fullTranscript: String { // for vid description view
-        dialogues.map { $0.originalText }.joined(separator: "\n")
     }
 }
 

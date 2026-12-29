@@ -14,56 +14,26 @@ struct WritingModeView: View {
     @State private var canvasView = PKCanvasView()
     @State private var isErasing = false
 
-    private let peek: CGFloat = 30
-
-    private var currentWord: BookmarkedWords? {
-        viewModel.visibleCards(from: words).first?.word
-    }
-
     var body: some View {
-        if words.isEmpty {
-            emptyState
-        } else {
-            CardStudyLayout(counter: "\(viewModel.currentIndex) / \(viewModel.totalCount)") { size in
-                cardStack(size: size)
-            } controls: {
-                toolBar
-            }
-        }
-    }
-
-    // MARK: - Card stack
-
-    private func cardStack(size: CGSize) -> some View {
-        let cards = viewModel.visibleCards(from: words)
-
-        return ZStack {
-            ForEach(Array(cards.enumerated()), id: \.element.card.id) { depth, item in
-                let isTop = depth == 0
-                let side: CGFloat = (depth + viewModel.reviewCount) % 2 == 0 ? -1 : 1
-
+        StudyDeck(deck: viewModel.deck, isEmpty: words.isEmpty) { size in
+            // no onSwipe: a drag here has to draw, not move the card
+            CardStack(cards: viewModel.deck.visibleCards(from: words),
+                      reviewCount: viewModel.deck.reviewCount) { word, isTop in
                 Group {
                     if isTop {
-                        writingCard(for: item.word, isTop: true)
+                        writingCard(for: word)
                     } else {
-                        RoundedRectangle(cornerRadius: 20)
-                            .fill(Color.cardBehind)
-                            .overlay(RoundedRectangle(cornerRadius: 20)
-                                .stroke(Color(.label).opacity(0.15), lineWidth: 1.5))
+                        Color.clear.cardSurface(.cardBehind)
                     }
                 }
                 .frame(width: size.width, height: size.height)
-                .scaleEffect(isTop ? 1 : 0.92)
-                .offset(x: isTop ? 0 : side * peek)
-                .opacity(depth >= 3 ? 0 : 1)
-                .allowsHitTesting(isTop)
-                .zIndex(-Double(depth))
-                .transition(.identity)
             }
+        } controls: {
+            toolBar
         }
     }
 
-    private func writingCard(for word: BookmarkedWords, isTop: Bool) -> some View {
+    private func writingCard(for word: BookmarkedWords) -> some View {
         ZStack {
             // Ghost character centered in the full card
             if showGuide {
@@ -75,28 +45,20 @@ struct WritingModeView: View {
             }
 
             // PencilKit canvas fills the card
-            if isTop {
-                WritingCanvas(wordId: word.wordId, canvasView: canvasView,
-                              ink: colorScheme == .dark ? .white : .black,
-                              isErasing: isErasing)
-            }
+            WritingCanvas(wordId: word.wordId, canvasView: canvasView,
+                          ink: colorScheme == .dark ? .white : .black,
+                          isErasing: isErasing)
 
             // Speaker + bookmark at top
             VStack {
-                HStack {
-                    SpeakerButton { WordSpeaker.shared.speak(word.word) }
-                    Spacer()
-                    BookmarkButton(isBookmarked: word.isBookmarked) {
-                        toggleBookmark(word)
-                    }
+                CardTopBar(text: word.word, isBookmarked: word.isBookmarked) {
+                    BookmarkStore.toggle(word, in: modelContext)
                 }
                 Spacer()
             }
             .padding(16)
         }
-        .background(Color.cardFront, in: .rect(cornerRadius: 20))
-        .overlay(RoundedRectangle(cornerRadius: 20)
-            .stroke(Color(.label).opacity(0.15), lineWidth: 1.5))
+        .cardSurface()
     }
 
     // MARK: - Toolbar
@@ -122,15 +84,7 @@ struct WritingModeView: View {
             PenEraserToggle(isErasing: $isErasing)
 
             // Done: save and advance
-            Button {
-                saveAndAdvance()
-            } label: {
-                Image(systemName: "checkmark")
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(.black)
-                    .frame(width: 48, height: 48)
-                    .background(Color.appAccent, in: Circle())
-            }
+            DoneButton(action: saveAndAdvance)
         }
         .buttonStyle(.plain)
     }
@@ -150,53 +104,14 @@ struct WritingModeView: View {
     // MARK: - Drawing persistence
 
     private func saveAndAdvance() {
-        guard let word = currentWord else { return }
-        WritingStore.save(canvasView.drawing, wordId: word.wordId,
+        guard let top = viewModel.deck.visibleCards(from: words).first else { return }
+        WritingStore.save(canvasView.drawing, wordId: top.word.wordId,
                           canvasSize: canvasView.bounds.size, in: modelContext)
 
         canvasView.drawing = PKDrawing()
         isErasing = false
-        withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) {
-            if let top = viewModel.visibleCards(from: words).first {
-                viewModel.review(top.card, known: true, words: words)
-            }
-        }
-    }
-
-    private func toggleBookmark(_ word: BookmarkedWords) {
-        word.isBookmarked.toggle()
-        if !word.isBookmarked && !word.isCustom {
-            PopupCenter.shared.confirm(ConfirmationRequest(
-                title: AppStrings.removeBookmarkTitle,
-                message: AppStrings.removeBookmarkMessage,
-                confirmTitle: AppStrings.removeBookmarkConfirm,
-                cancelTitle: AppStrings.removeBookmarkKeep,
-                onConfirm: { modelContext.delete(word) }
-            ))
-            word.isBookmarked = true
-        }
-    }
-
-    // MARK: - Empty state
-
-    private var emptyState: some View {
-        VStack(spacing: 16) {
-            Text("0 / 0")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .padding(.top, 12)
-
-            Spacer()
-
-            Text(AppStrings.vocabNoWordsYet)
-                .font(.title3.weight(.medium))
-            Text(AppStrings.vocabNoWordsHint)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 40)
-
-            Spacer()
+        withAnimation(.cardSlide) {
+            viewModel.deck.review(top.card, known: true, words: words)
         }
     }
 }

@@ -12,86 +12,45 @@ struct ReviewModeView: View {
     @State private var dragOffset: CGSize = .zero
     @State private var isFlipped = false
 
-    private let swipeThreshold: CGFloat = 100
-    private let peek: CGFloat = 30
 
     var body: some View {
-        if words.isEmpty {
-            emptyState
-        } else {
-            CardStudyLayout(counter: "\(viewModel.currentIndex) / \(viewModel.totalCount)") { size in
-                cardStack(size: size)
-            } controls: {
-                actionButtons
-            }
-        }
-    }
-
-    // MARK: - Card stack
-
-    private func cardStack(size: CGSize) -> some View {
-        let cards = viewModel.visibleCards(from: words)
-
-        return ZStack {
-            ForEach(Array(cards.enumerated()), id: \.element.card.id) { depth, item in
-                let isTop = depth == 0
-                let side: CGFloat = (depth + viewModel.reviewCount) % 2 == 0 ? -1 : 1
-
+        StudyDeck(deck: viewModel.deck, isEmpty: words.isEmpty) { size in
+            CardStack(cards: viewModel.deck.visibleCards(from: words),
+                      reviewCount: viewModel.deck.reviewCount,
+                      dragOffset: $dragOffset,
+                      onSwipe: finishSwipe) { word, isTop in
                 Group {
                     if isTop {
-                        VocabFlashCard(word: item.word, isFlipped: isFlipped)
+                        VocabFlashCard(word: word, isFlipped: isFlipped)
+                            .onTapGesture {
+                                withAnimation(.spring(response: 0.4)) { isFlipped.toggle() }
+                            }
                     } else {
-                        RoundedRectangle(cornerRadius: 20)
-                            .fill(Color.cardBehind)
-                            .overlay(RoundedRectangle(cornerRadius: 20)
-                                .stroke(Color(.label).opacity(0.15), lineWidth: 1.5))
+                        Color.clear.cardSurface(.cardBehind)
                     }
                 }
                 .frame(width: size.width, height: size.height)
-                .scaleEffect(isTop ? 1 : 0.92)
-                .offset(x: isTop ? dragOffset.width : side * peek,
-                        y: isTop ? dragOffset.height : 0)
-                .rotationEffect(.degrees(isTop ? Double(dragOffset.width) / 20 : 0))
-                .opacity(depth >= 3 ? 0 : 1)
-                .allowsHitTesting(isTop)
-                .zIndex(-Double(depth))
-                .transition(.identity)
-                .gesture(swipeGesture(for: item.card), including: isTop ? .all : .none)
-                .onTapGesture {
-                    if isTop {
-                        withAnimation(.spring(response: 0.4)) { isFlipped.toggle() }
-                    }
-                }
+            }
+        } controls: {
+            actionButtons
+        }
+    }
+
+    // MARK: - Answering
+
+    private func finishSwipe(_ card: FlashcardViewModel.Card, known: Bool) {
+        $dragOffset.flingCard(known: known) {
+            isFlipped = false
+            withAnimation(.cardSlide) {
+                viewModel.deck.review(card, known: known, words: words)
             }
         }
     }
 
-    // MARK: - Swipe
-
-    private func swipeGesture(for card: VocabularyViewModel.Card) -> some Gesture {
-        DragGesture(minimumDistance: 20)
-            .onChanged { value in
-                dragOffset = CGSize(width: value.translation.width,
-                                    height: value.translation.height * 0.3)
-            }
-            .onEnded { value in
-                if abs(value.translation.width) > swipeThreshold {
-                    finishSwipe(card, known: value.translation.width > 0)
-                } else {
-                    withAnimation(.spring(response: 0.3)) { dragOffset = .zero }
-                }
-            }
-    }
-
-    private func finishSwipe(_ card: VocabularyViewModel.Card, known: Bool) {
-        withAnimation(.easeOut(duration: 0.2)) {
-            dragOffset = CGSize(width: known ? 500 : -500, height: 0)
-        } completion: {
-            dragOffset = .zero
-            isFlipped = false
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) {
-                viewModel.review(card, known: known, words: words)
-            }
+    /// The buttons answer the top card, like a swipe.
+    private func answerTopCard(known: Bool) {
+        if let top = viewModel.deck.visibleCards(from: words).first {
+            finishSwipe(top.card, known: known)
         }
     }
 
@@ -100,9 +59,7 @@ struct ReviewModeView: View {
     private var actionButtons: some View {
         HStack(spacing: 24) {
             Button {
-                if let top = viewModel.visibleCards(from: words).first {
-                    finishSwipe(top.card, known: false)
-                }
+                answerTopCard(known: false)
             } label: {
                 Label(AppStrings.vocabForgot, systemImage: "arrow.counterclockwise")
                     .font(.subheadline.weight(.medium))
@@ -113,9 +70,7 @@ struct ReviewModeView: View {
             }
 
             Button {
-                if let top = viewModel.visibleCards(from: words).first {
-                    finishSwipe(top.card, known: true)
-                }
+                answerTopCard(known: true)
             } label: {
                 HStack(spacing: 6) {
                     Text(AppStrings.vocabIKnowIt)
@@ -129,29 +84,6 @@ struct ReviewModeView: View {
             }
         }
         .buttonStyle(.plain)
-    }
-
-    // MARK: - Empty state
-
-    private var emptyState: some View {
-        VStack(spacing: 16) {
-            Text("0 / 0")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .padding(.top, 12)
-
-            Spacer()
-
-            Text(AppStrings.vocabNoWordsYet)
-                .font(.title3.weight(.medium))
-            Text(AppStrings.vocabNoWordsHint)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 40)
-
-            Spacer()
-        }
     }
 }
 
@@ -241,30 +173,19 @@ struct VocabFlashCard: View {
 
             // Speaker + bookmark overlaid at top
             VStack {
-                HStack {
-                    SpeakerButton { WordSpeaker.shared.speak(word.word) }
-                    Spacer()
-                    BookmarkButton(isBookmarked: word.isBookmarked) {
-                        toggleBookmark()
-                    }
+                CardTopBar(text: word.word, isBookmarked: word.isBookmarked) {
+                    BookmarkStore.toggle(word, in: modelContext)
                 }
                 Spacer()
             }
         }
         .padding(16)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.cardFront, in: .rect(cornerRadius: 20))
-        .overlay(RoundedRectangle(cornerRadius: 20)
-            .stroke(Color(.label).opacity(0.15), lineWidth: 1.5))
+        .cardSurface()
         .contentShape(.rect(cornerRadius: 20))
         // fetch the example the first time the back of a card is opened
         .task(id: isFlipped) {
-            guard isFlipped, word.exampleSentence.isEmpty || word.definitions.isEmpty else { return }
-            if let details = await WordEnricher.details(wordId: word.wordId, word: word.word,
-                                                        knownDefinitions: word.definitions,
-                                                        in: modelContext) {
-                WordEnricher.fill(word, from: details)
-            }
+            if isFlipped { await WordEnricher.complete(word, in: modelContext) }
         }
     }
 
@@ -284,19 +205,5 @@ struct VocabFlashCard: View {
         return Text(before) +
             Text(match).bold().foregroundColor(.orange) +
             Text(after)
-    }
-
-    private func toggleBookmark() {
-        word.isBookmarked.toggle()
-        if !word.isBookmarked && !word.isCustom {
-            PopupCenter.shared.confirm(ConfirmationRequest(
-                title: AppStrings.removeBookmarkTitle,
-                message: AppStrings.removeBookmarkMessage,
-                confirmTitle: AppStrings.removeBookmarkConfirm,
-                cancelTitle: AppStrings.removeBookmarkKeep,
-                onConfirm: { modelContext.delete(word) }
-            ))
-            word.isBookmarked = true
-        }
     }
 }

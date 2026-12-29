@@ -1,8 +1,10 @@
 import Foundation
 
-/// Decides which flashcard comes next. The swipe animation stays in FlashcardView.
+/// The flashcard queue: decides which card comes next.
+/// Used by Home's Daily review and by the Vocabulary tab.
+/// (The swipe animation is in CardStack, the view.)
 @Observable
-class FlashcardViewModel {
+final class FlashcardViewModel {
     /// A place in the queue. It stores the word's id, not the word itself:
     /// if a bookmark gets deleted, we never touch a deleted database object.
     struct Card: Identifiable {
@@ -10,22 +12,32 @@ class FlashcardViewModel {
         let wordId: String
     }
 
+    /// A card matched to its word, ready to draw.
+    typealias VisibleCard = (card: Card, word: BookmarkedWords)
+
     private(set) var queue: [Card] = []
     /// Counts answered cards. Views use it to keep each card on a stable left/right side.
     private(set) var reviewCount = 0
+    private(set) var roundSize = 0   // how many cards this round started with
+
+    /// Position in this round, for the "3 / 12" counter.
+    var currentIndex: Int {
+        queue.isEmpty ? 0 : roundSize - queue.count + 1
+    }
 
     /// Drops cards whose bookmark is gone, and refills when empty.
     func sync(with words: [BookmarkedWords]) {
         let savedIds = Set(words.map(\.wordId))
         let before = queue.count
         queue.removeAll { !savedIds.contains($0.wordId) }
-        // counts like a review, so the cards behind keep their left/right side
-        reviewCount += before - queue.count
+        let removed = before - queue.count
+        reviewCount += removed   // counts like a review, so cards behind keep their side
+        roundSize -= removed
         refillIfEmpty(from: words)
     }
 
-    /// The top card and the three behind it, matched to their words.
-    func visibleCards(from words: [BookmarkedWords]) -> [(card: Card, word: BookmarkedWords)] {
+    /// The top card and the three behind it.
+    func visibleCards(from words: [BookmarkedWords]) -> [VisibleCard] {
         queue.prefix(4).compactMap { card in
             guard let word = words.first(where: { $0.wordId == card.wordId }) else { return nil }
             return (card, word)
@@ -55,5 +67,6 @@ class FlashcardViewModel {
         // Due words first. If nothing is due, practise everything in random order.
         let next = due.isEmpty ? words.shuffled() : due
         queue = next.map { Card(wordId: $0.wordId) }
+        roundSize = queue.count
     }
 }

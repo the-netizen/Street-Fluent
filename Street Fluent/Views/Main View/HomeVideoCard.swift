@@ -38,7 +38,7 @@ struct HomeVideoCard: View {
             .clipShape(.rect(cornerRadius: 10))
             .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(.white.opacity(0.3), lineWidth: 2))
             .overlay(alignment: .bottom) {
-                ThumbnailFooter(fraction: item.progressFraction) { DurationBadge(video: item.video) }
+                ThumbnailFooter(video: item.video, fraction: item.progressFraction)
                     .padding(6)
             }
             .padding(.top, 14)

@@ -11,10 +11,6 @@ class VideoSession {
     var dialoguesTotal: Int
     var avgScore: Int
     
-    var summaryText: String {
-            "\(dialoguesAttempted)/\(dialoguesTotal) dialogues • \(avgScore)%"
-        }
-    
     init(videoID: String, videoTitle: String, dialoguesAttempted: Int,
          dialoguesTotal: Int, avgScore: Int) {
         self.id = UUID()
@@ -33,16 +29,6 @@ class StudyRecord {
     var date: Date
     var sessions: [VideoSession] = [] //save sessions in array
 
-    var didStudy: Bool { !sessions.isEmpty }
-    
-    // avg scores across all videos that day
-    var dailyAvgScore: Int {
-        guard !sessions.isEmpty else { return 0 }
-        return sessions.map {
-            $0.avgScore
-        }.reduce(0, +) / sessions.count //all avg scores / all sessions
-    }
-    
     init(date: Date) {
             self.id = UUID()
             self.date = date

@@ -31,6 +31,15 @@ enum WordEnricher {
         return details
     }
 
+    /// Fetches whatever a saved word is still missing (used when its card is flipped).
+    static func complete(_ word: BookmarkedWords, in context: ModelContext) async {
+        guard word.exampleSentence.isEmpty || word.definitions.isEmpty,
+              let details = await details(wordId: word.wordId, word: word.word,
+                                          knownDefinitions: word.definitions, in: context)
+        else { return }
+        fill(word, from: details)
+    }
+
     /// Copies the details onto a saved word without replacing what it already has.
     static func fill(_ bookmark: BookmarkedWords, from details: WordDetails) {
         if bookmark.definitions.isEmpty { bookmark.definitions = details.definitions }

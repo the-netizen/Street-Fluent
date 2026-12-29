@@ -13,12 +13,6 @@ struct HomeVideoItem: Identifiable {
 
     var id: String { video.id }
 
-    /// Dialogue to start playing from.
-    var startIndex: Int {
-        if case .inProgress(let done, _) = status { return done }
-        return 0
-    }
-
     /// 0...1 for the progress bar overlay. nil = don't show a bar.
     var progressFraction: Double? {
         switch status {
@@ -32,13 +26,18 @@ struct HomeVideoItem: Identifiable {
     var detailText: String {
         AppStrings.sentencesAndWords(sentences: video.dialogues.count, words: video.wordCount)
     }
+}
 
-    var buttonTitle: String {
-        switch status {
-        case .new: return AppStrings.watch
-        case .inProgress: return AppStrings.resume
-        case .finished: return AppStrings.watchAgain
+extension HomeVideoItem {
+    /// Reads the status from saved progress. `fallback` is used when there is none.
+    init(video: Video, record: VideoProgress?, fallback: Status) {
+        guard let record else {
+            self.init(video: video, status: fallback)
+            return
         }
+        self.init(video: video, status: record.isFinished
+            ? .finished
+            : .inProgress(done: record.dialogueIndex, total: record.dialogueCount))
     }
 }
 
@@ -47,10 +46,4 @@ struct HomeVideoSectionData {
     let title: String
     let items: [HomeVideoItem]
     let emptyMessage: String
-}
-
-/// What to open in VideoStreaming. Hashable so `navigationDestination(item:)` can use it.
-struct StreamRequest: Hashable {
-    let videoID: String
-    let startIndex: Int
 }

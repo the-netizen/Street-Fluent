@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 
 struct VideoDescriptionSheet: View {
     let video: Video
@@ -33,7 +34,7 @@ struct VideoDescriptionSheet: View {
                         
                         HStack(alignment: .top) {
                             //video thumbnail
-                            VideoCard(video: video, style: .horizontal, showLevelBadge: false).thumbnailView
+                            thumbnail
                             
                             Spacer().frame(width: 20)
                             
@@ -113,6 +114,50 @@ struct VideoDescriptionSheet: View {
             ) //line border
         }
         .background(Color.sage.opacity(0.7))
+        .task { await VideoDurationCache.shared.load(for: video) }
+    }
+
+    private var thumbnail: some View {
+        VideoThumbnail(video: video)
+            .frame(width: 130, height: 80)
+            .clipShape(.rect(cornerRadius: 8))
+            .overlay(alignment: .bottomTrailing) {
+                DurationBadge(video: video)
+                    .padding(.bottom, 6)
+            }
+    }
+}
+
+// MARK: - Opening a video (Home and Videos)
+
+extension View {
+    /// Selecting a video shows the description sheet; "Start" then opens the player
+    /// where the user left off.
+    func videoLauncher(selection: Binding<Video?>) -> some View {
+        modifier(VideoLauncher(selectedVideo: selection))
+    }
+}
+
+private struct VideoLauncher: ViewModifier {
+    @Binding var selectedVideo: Video?
+    @State private var videoToStream: Video?      // set by the sheet's "Start"
+    @State private var showStreaming = false
+    @Query private var progress: [VideoProgress]
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(item: $selectedVideo) { video in
+                VideoDescriptionSheet(video: video, startStreaming: $showStreaming,
+                                      videoToStream: $videoToStream)
+                    .presentationDetents([.medium, .large])
+            }
+            .navigationDestination(isPresented: $showStreaming) {
+                if let video = videoToStream {
+                    let saved = progress.first { $0.videoID == video.id }
+                    VideoStreaming(video: video, startIndex: saved?.resumeIndex ?? 0)
+                        .id(video.id)             // a fresh screen for each video
+                }
+            }
     }
 }
 

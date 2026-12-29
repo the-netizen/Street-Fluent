@@ -21,6 +21,9 @@ class VideoProgress {
         self.watchedDays = []
     }
 
+    /// Dialogue to start playing from. A finished video starts over.
+    var resumeIndex: Int { isFinished ? 0 : dialogueIndex }
+
     func update(dialogueIndex: Int, dialogueCount: Int, isFinished: Bool) {
         self.dialogueIndex = dialogueIndex
         self.dialogueCount = dialogueCount

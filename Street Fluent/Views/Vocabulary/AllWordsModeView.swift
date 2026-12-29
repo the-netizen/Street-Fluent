@@ -317,19 +317,9 @@ struct NewWordSheet: View {
     }
 
     private func saveWord() {
-        let langPrefix = settings.selectedLanguage.rawValue
-        let wordId = "\(langPrefix)_custom_\(word.lowercased().replacingOccurrences(of: " ", with: "_"))_\(Int(Date().timeIntervalSince1970))"
-
-        let bookmark = BookmarkedWords(
-            wordId: wordId,
-            word: word,
-            pronunciation: pronunciation,
-            definitions: [definition],
-            partOfSpeech: partOfSpeech,
-            isCustom: true,
-            isBookmarked: true
-        )
-        modelContext.insert(bookmark)
+        BookmarkStore.addCustomWord(word, pronunciation: pronunciation, definition: definition,
+                                    partOfSpeech: partOfSpeech,
+                                    language: settings.selectedLanguage, in: modelContext)
         dismiss()
     }
 }

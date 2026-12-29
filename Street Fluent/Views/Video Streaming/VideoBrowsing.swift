@@ -5,8 +5,6 @@ import SwiftData
 struct VideoBrowsing: View {
     @State private var viewModel = VideoBrowsingViewModel()
     @State private var selectedVideo: Video?
-    @State private var videoToStream: Video?
-    @State private var showStreaming = false
     @Query private var progress: [VideoProgress]
     private var repository = VideoRepository.shared
 
@@ -31,16 +29,7 @@ struct VideoBrowsing: View {
         }
         .scrollDismissesKeyboard(.immediately)
         .background(Color.screenBackground)
-        .sheet(item: $selectedVideo) { video in
-            VideoDescriptionSheet(video: video, startStreaming: $showStreaming, videoToStream: $videoToStream)
-                .presentationDetents([.medium, .large])
-        }
-        .navigationDestination(isPresented: $showStreaming) {
-            if let video = videoToStream {
-                VideoStreaming(video: video, startIndex: viewModel.item(for: video, progress: progress).startIndex)
-                    .id(video.id) // create fresh view for each video id changed
-            }
-        }
+        .videoLauncher(selection: $selectedVideo)
     }
 
     @ViewBuilder
@@ -49,13 +38,8 @@ struct VideoBrowsing: View {
             ProgressView()
                 .padding(.top, 60)
         } else if let errorMessage = repository.errorMessage {
-            VStack(spacing: 8) {
-                Text(errorMessage)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                Button(AppStrings.retry) {
-                    Task { await repository.fetchVideos() }
-                }
+            LoadErrorView(message: errorMessage) {
+                Task { await repository.fetchVideos() }
             }
             .padding(.top, 60)
         } else {

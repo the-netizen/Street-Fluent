@@ -95,11 +95,6 @@ class VideoRepository {
         return loadedVideos
     }
 
-    // Same helper shapes SampleData used to have, now backed by the fetched list
-    var featuredVideos: [Video] {
-        videos.filter { $0.isFeatured }
-    }
-
     func videos(for level: ProficiencyLevel?) -> [Video] {
         guard let level else { return videos }
         return videos.filter { $0.level == level }

@@ -38,7 +38,7 @@ struct VideoGridCard: View {
                     .padding(6)
             }
             .overlay(alignment: .bottom) {
-                ThumbnailFooter(fraction: item.progressFraction ?? 0) { DurationBadge(video: item.video) }
+                ThumbnailFooter(video: item.video, fraction: item.progressFraction ?? 0)
                     .padding(4)
             }
     }

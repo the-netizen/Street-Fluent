@@ -23,12 +23,8 @@ final class VideoBrowsingViewModel {
 
     /// A video plus how far the user got, for the card's progress bar.
     func item(for video: Video, progress: [VideoProgress]) -> HomeVideoItem {
-        guard let record = progress.first(where: { $0.videoID == video.id }) else {
-            return HomeVideoItem(video: video, status: .new)
-        }
-        let status: HomeVideoItem.Status = record.isFinished
-            ? .finished
-            : .inProgress(done: record.dialogueIndex, total: record.dialogueCount)
-        return HomeVideoItem(video: video, status: status)
+        HomeVideoItem(video: video,
+                      record: progress.first { $0.videoID == video.id },
+                      fallback: .new)
     }
 }

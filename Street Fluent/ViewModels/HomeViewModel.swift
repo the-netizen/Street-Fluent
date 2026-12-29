@@ -78,13 +78,9 @@ class HomeViewModel {
 
     private func item(for video: Video, progress: [VideoProgress]) -> HomeVideoItem {
         // No progress record = finished before resume existed (only finished videos were saved then)
-        guard let record = progress.first(where: { $0.videoID == video.id }), !record.isFinished else {
-            return HomeVideoItem(video: video, status: .finished)
-        }
-        return HomeVideoItem(
-            video: video,
-            status: .inProgress(done: record.dialogueIndex, total: record.dialogueCount)
-        )
+        HomeVideoItem(video: video,
+                      record: progress.first { $0.videoID == video.id },
+                      fallback: .finished)
     }
 
     private func isFinished(_ item: HomeVideoItem) -> Bool {

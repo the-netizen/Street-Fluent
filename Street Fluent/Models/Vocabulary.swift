@@ -11,11 +11,6 @@ struct Vocabulary: Identifiable, Codable {
     let examplePronunciation: String?
     let exampleTranslation: String?
 
-    enum CodingKeys: String, CodingKey {
-        case id, word, pinyin, definitions, level
-        case partOfSpeech, exampleSentence, examplePronunciation, exampleTranslation
-    }
-
     init(
         id: String,
         word: String,

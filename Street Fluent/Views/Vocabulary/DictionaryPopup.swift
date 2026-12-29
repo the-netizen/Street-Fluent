@@ -3,7 +3,6 @@ import SwiftData
 
 struct DictionaryPopup: View {
     let word: Vocabulary
-    var onDismiss: () -> Void
     
     // to save word to disk, we need model context
     @Environment(\.modelContext) private var modelContext
@@ -103,16 +102,8 @@ struct DictionaryPopup: View {
         }
     }
     private func toggleBookmark() {
-        if let existing = allBookmarks.first(where: { $0.wordId == word.id }) {
-            // Already bookmarked → remove it
-            modelContext.delete(existing)
-        } else {
-            // Not bookmarked → save it
-            let bookmark = BookmarkedWords(from: word)
-            if let details { WordEnricher.fill(bookmark, from: details) }
-            modelContext.insert(bookmark)
-        }
-        // SwiftData saves automatically
+        BookmarkStore.toggle(word, saved: allBookmarks.first { $0.wordId == word.id },
+                             details: details, in: modelContext)
     }
 }
 
@@ -124,7 +115,6 @@ struct DictionaryPopup: View {
         pinyin: "shēng",
         definitions: ["to grow", "to live", "to arise"],
         level: .beginner
-        ),
-        onDismiss: {}
+        )
     )
 }

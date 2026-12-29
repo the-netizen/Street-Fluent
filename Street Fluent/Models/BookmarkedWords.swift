@@ -69,14 +69,6 @@ class BookmarkedWords {
         case new = 0
         case learning = 1
         case known = 2
-
-        var label: String {
-            switch self {
-            case .new:      return "Learning"
-            case .learning: return "Familiar"
-            case .known:    return "Mastered"
-            }
-        }
     }
 
     func markKnown() {
@@ -99,5 +91,3 @@ class BookmarkedWords {
         nextReviewDate = Calendar.current.date(byAdding: .day, value: 1, to: Date())!
     }
 }
-
-
