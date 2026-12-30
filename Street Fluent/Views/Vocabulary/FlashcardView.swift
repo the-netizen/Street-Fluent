@@ -5,7 +5,6 @@ import SwiftData
 struct FlashcardView: View {
     @Query(sort: \BookmarkedWords.dateBookmarked, order: .reverse)
     private var allBookmarks: [BookmarkedWords]
-    @Environment(\.modelContext) private var modelContext
 
     @State private var viewModel = FlashcardViewModel()
     @State private var dragOffset: CGSize = .zero
@@ -16,7 +15,7 @@ struct FlashcardView: View {
     private let peek: CGFloat = 40   // sideways shift per step behind the top card
 
     private var words: [BookmarkedWords] {
-        allBookmarks.filter { $0.belongs(to: settings.selectedLanguage) }
+        allBookmarks.filter { $0.isBookmarked && $0.belongs(to: settings.selectedLanguage) }
     }
 
     var body: some View {
@@ -48,7 +47,7 @@ struct FlashcardView: View {
                   peek: peek,
                   dragOffset: $dragOffset,
                   onSwipe: finishSwipe) { word, isTop in
-            FlashCard(word: word) { BookmarkStore.toggle(word, in: modelContext) }
+            FlashCard(word: word) { BookmarkStore.toggle(word) }
                 .frame(width: cardWidth, height: cardHeight)
                 // waiting cards are slightly dimmed, like the grey cards in the design
                 .overlay(RoundedRectangle(cornerRadius: 20)

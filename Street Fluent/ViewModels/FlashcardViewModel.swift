@@ -18,22 +18,37 @@ final class FlashcardViewModel {
     private(set) var queue: [Card] = []
     /// Counts answered cards. Views use it to keep each card on a stable left/right side.
     private(set) var reviewCount = 0
-    private(set) var roundSize = 0   // how many cards this round started with
+    private var roundIds: Set<String> = []   // words in this round, answered or not
+    private var knownIds: Set<String> = []   // words we saw at the last sync
+
+    /// How many cards are in this round.
+    var roundSize: Int { roundIds.count }
 
     /// Position in this round, for the "3 / 12" counter.
     var currentIndex: Int {
         queue.isEmpty ? 0 : roundSize - queue.count + 1
     }
 
-    /// Drops cards whose bookmark is gone, and refills when empty.
+    /// Keeps the queue in step with the bookmarked words: drops removed ones,
+    /// adds newly bookmarked ones at the back, and refills when empty.
     func sync(with words: [BookmarkedWords]) {
         let savedIds = Set(words.map(\.wordId))
+        let added = words.map(\.wordId).filter { !knownIds.contains($0) }
+        knownIds = savedIds
+        roundIds.formIntersection(savedIds)
+
         let before = queue.count
         queue.removeAll { !savedIds.contains($0.wordId) }
-        let removed = before - queue.count
-        reviewCount += removed   // counts like a review, so cards behind keep their side
-        roundSize -= removed
-        refillIfEmpty(from: words)
+        reviewCount += before - queue.count   // counts like a review, so cards behind keep their side
+
+        if queue.isEmpty {
+            refillIfEmpty(from: words)
+        } else {
+            for id in added where !roundIds.contains(id) {
+                queue.append(Card(wordId: id))
+                roundIds.insert(id)
+            }
+        }
     }
 
     /// The top card and the three behind it.
@@ -51,7 +66,7 @@ final class FlashcardViewModel {
         } else {
             // already answered this round: add it again
             queue.insert(Card(wordId: wordId), at: 0)
-            roundSize += 1
+            roundIds.insert(wordId)
         }
     }
 
@@ -78,6 +93,6 @@ final class FlashcardViewModel {
         // Due words first. If nothing is due, practise everything in random order.
         let next = due.isEmpty ? words.shuffled() : due
         queue = next.map { Card(wordId: $0.wordId) }
-        roundSize = queue.count
+        roundIds = Set(next.map(\.wordId))
     }
 }

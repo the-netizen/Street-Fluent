@@ -30,16 +30,12 @@ struct AllWordsModeView: View {
                     if filtered.isEmpty {
                         emptyResults
                     } else {
-                        LazyVStack(spacing: 0) {
+                        LazyVStack(spacing: 8) {
                             ForEach(filtered) { word in
                                 WordRow(word: word)
                                     .onTapGesture {
                                         viewModel.selectedWord = word
                                     }
-
-                                if word.id != filtered.last?.id {
-                                    Divider().padding(.leading, 100)
-                                }
                             }
                         }
                         .padding(.horizontal)
@@ -121,6 +117,16 @@ struct AllWordsModeView: View {
 
     // MARK: - Word detail overlay
 
+    /// Only words you typed yourself can be deleted.
+    private func deleteAction(for word: BookmarkedWords) -> (() -> Void)? {
+        guard word.isCustom else { return nil }
+        return {
+            BookmarkStore.confirmDelete(word, in: modelContext) {
+                viewModel.selectedWord = nil
+            }
+        }
+    }
+
     private func wordDetailOverlay(_ word: BookmarkedWords) -> some View {
         ZStack {
             Color.black.opacity(0.4)
@@ -128,7 +134,7 @@ struct AllWordsModeView: View {
                 .onTapGesture { viewModel.selectedWord = nil }
 
             VStack(spacing: 16) {
-                VocabFlashCard(word: word, isFlipped: true)
+                VocabFlashCard(word: word, isFlipped: true, onDelete: deleteAction(for: word))
                     .frame(width: 320, height: 400)
 
                 Button {
@@ -218,8 +224,10 @@ struct WordRow: View {
                 }
             }
         }
-        .padding(.vertical, 10)
-        .contentShape(Rectangle())
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .cardSurface(border: Color.primary.opacity(0.85), lineWidth: 1)
+        .contentShape(.rect(cornerRadius: 20))
     }
 }
 

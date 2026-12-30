@@ -10,7 +10,7 @@ struct DictionaryPopup: View {
     // check if already bookmarked to toggle icon
     @Query private var allBookmarks: [BookmarkedWords]
     private var isBookmarked: Bool {
-        allBookmarks.contains { $0.wordId == word.id }
+        allBookmarks.contains { $0.wordId == word.id && $0.isBookmarked }
     }
     
     // looked up and saved the first time a word is opened

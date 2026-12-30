@@ -17,7 +17,7 @@ struct ConfirmationPopup: View {
                 .onTapGesture(perform: onCancel)
 
             VStack(spacing: 12) {
-                Image(systemName: "bookmark.slash")
+                Image(systemName: "trash")
                     .font(.title)
                     .foregroundStyle(Color(.label))
 

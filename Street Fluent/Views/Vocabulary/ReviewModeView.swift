@@ -7,7 +7,6 @@ import SwiftData
 struct ReviewModeView: View {
     @Bindable var viewModel: VocabularyViewModel
     let words: [BookmarkedWords]
-    @Environment(\.modelContext) private var modelContext
 
     @State private var dragOffset: CGSize = .zero
     @State private var isFlipped = false
@@ -34,6 +33,8 @@ struct ReviewModeView: View {
         } controls: {
             actionButtons
         }
+        // if the top card leaves (un-bookmarked), the next one starts face up
+        .onChange(of: viewModel.deck.queue.first?.id) { isFlipped = false }
     }
 
     // MARK: - Answering
@@ -42,7 +43,7 @@ struct ReviewModeView: View {
         $dragOffset.flingCard(known: known) {
             isFlipped = false
             withAnimation(.cardSlide) {
-                viewModel.deck.review(card, known: known, words: words)
+                viewModel.review(card, known: known, words: words)
             }
         }
     }
@@ -92,6 +93,7 @@ struct ReviewModeView: View {
 struct VocabFlashCard: View {
     let word: BookmarkedWords
     var isFlipped: Bool = false
+    var onDelete: (() -> Void)? = nil     // nil = no Delete button on this card
     @Environment(\.modelContext) private var modelContext
 
     var body: some View {
@@ -135,9 +137,14 @@ struct VocabFlashCard: View {
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .padding(.bottom, 8)
-                } else if !word.exampleSentence.isEmpty {
-                    exampleRow
-                        .padding(.bottom, 8)
+                } else {
+                    if !word.exampleSentence.isEmpty {
+                        exampleRow
+                            .padding(.bottom, 8)
+                    }
+                    if let onDelete {
+                        deleteButton(onDelete)
+                    }
                 }
             }
             .padding(.top, 52)
@@ -146,7 +153,7 @@ struct VocabFlashCard: View {
             VStack {
                 CardTopBar(text: word.word, isBookmarked: word.isBookmarked,
                            level: word.difficultyLevel) {
-                    BookmarkStore.toggle(word, in: modelContext)
+                    BookmarkStore.toggle(word)
                 }
                 Spacer()
             }
@@ -159,6 +166,19 @@ struct VocabFlashCard: View {
         .task(id: word.wordId) {
             await WordEnricher.complete(word, in: modelContext)
         }
+    }
+
+    /// Small and grey on purpose: it shouldn't invite a tap.
+    private func deleteButton(_ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(AppStrings.deleteWordConfirm, systemImage: "trash")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
     }
 
     /// One example sentence: speaker, then sentence, pronunciation and translation.

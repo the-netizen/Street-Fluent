@@ -9,8 +9,14 @@ struct VocabularyView: View {
     @State private var viewModel = VocabularyViewModel()
     private var settings = AppSettings.shared
 
+    /// Every saved word in this language (All words).
     private var words: [BookmarkedWords] {
         allBookmarks.filter { $0.belongs(to: settings.selectedLanguage) }
+    }
+
+    /// The ones to practise (Review and Writing).
+    private var reviewWords: [BookmarkedWords] {
+        viewModel.reviewWords(from: words)
     }
 
     var body: some View {
@@ -23,18 +29,18 @@ struct VocabularyView: View {
             // Content
             switch viewModel.selectedMode {
             case .review:
-                ReviewModeView(viewModel: viewModel, words: words)
+                ReviewModeView(viewModel: viewModel, words: reviewWords)
             case .writing:
-                WritingModeView(viewModel: viewModel, words: words)
+                WritingModeView(viewModel: viewModel, words: reviewWords)
             case .allWords:
                 AllWordsModeView(viewModel: viewModel, words: words)
             }
         }
         .frame(maxHeight: .infinity, alignment: .top)
         .background(Color.screenBackground)
-        .onChange(of: words.map(\.wordId), initial: true) {
+        .onChange(of: reviewWords.map(\.wordId), initial: true) {
             withAnimation(.cardSlide) {
-                viewModel.deck.sync(with: words)
+                viewModel.deck.sync(with: reviewWords)
             }
         }
     }

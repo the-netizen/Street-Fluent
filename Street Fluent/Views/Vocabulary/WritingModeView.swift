@@ -53,7 +53,7 @@ struct WritingModeView: View {
             VStack {
                 CardTopBar(text: word.word, isBookmarked: word.isBookmarked,
                            level: word.difficultyLevel) {
-                    BookmarkStore.toggle(word, in: modelContext)
+                    BookmarkStore.toggle(word)
                 }
                 Spacer()
             }
@@ -112,7 +112,7 @@ struct WritingModeView: View {
         canvasView.drawing = PKDrawing()
         isErasing = false
         withAnimation(.cardSlide) {
-            viewModel.deck.review(top.card, known: true, words: words)
+            viewModel.review(top.card, known: true, words: words)
         }
     }
 }

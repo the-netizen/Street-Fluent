@@ -5,35 +5,33 @@ import SwiftData
 /// (Same idea as WritingStore for handwriting.)
 enum BookmarkStore {
 
-    /// The bookmark button on a saved word. Words you typed yourself stay saved;
-    /// dictionary words are removed, after asking.
-    static func toggle(_ word: BookmarkedWords, in context: ModelContext) {
-        if !word.isBookmarked {
-            word.isBookmarked = true
-        } else if word.isCustom {
-            word.isBookmarked = false
-        } else {
-            confirmRemoval(of: word, in: context)
-        }
+    /// Bookmarked words are the ones shown in review. Un-bookmarking never
+    /// deletes: the word stays in All words.
+    static func toggle(_ word: BookmarkedWords) {
+        word.isBookmarked.toggle()
     }
 
-    /// Asks first; the word is only deleted if the user confirms.
-    static func confirmRemoval(of word: BookmarkedWords, in context: ModelContext) {
+    /// Deleting is only offered for words you typed yourself. Asks first.
+    static func confirmDelete(_ word: BookmarkedWords, in context: ModelContext,
+                              beforeDelete: @escaping () -> Void = {}) {
         PopupCenter.shared.confirm(ConfirmationRequest(
-            title: AppStrings.removeBookmarkTitle,
-            message: AppStrings.removeBookmarkMessage,
-            confirmTitle: AppStrings.removeBookmarkConfirm,
-            cancelTitle: AppStrings.removeBookmarkKeep,
-            onConfirm: { withAnimation { context.delete(word) } }
+            title: AppStrings.deleteWordTitle,
+            message: AppStrings.deleteWordMessage,
+            confirmTitle: AppStrings.deleteWordConfirm,
+            cancelTitle: AppStrings.deleteWordCancel,
+            onConfirm: {
+                beforeDelete()   // lets the screen stop showing the word first
+                withAnimation { context.delete(word) }
+            }
         ))
     }
 
     /// The bookmark button in the video's dictionary popup.
-    /// `saved` is the existing bookmark, or nil if the word isn't saved yet.
+    /// `saved` is the word if it's already stored, otherwise nil.
     static func toggle(_ vocabulary: Vocabulary, saved: BookmarkedWords?,
                        details: WordDetails?, in context: ModelContext) {
         if let saved {
-            context.delete(saved)
+            toggle(saved)
         } else {
             let bookmark = BookmarkedWords(from: vocabulary)
             if let details { WordEnricher.fill(bookmark, from: details) }
