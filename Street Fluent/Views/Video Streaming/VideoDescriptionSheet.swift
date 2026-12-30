@@ -6,125 +6,116 @@ struct VideoDescriptionSheet: View {
     @Binding var startStreaming: Bool  // tells parent to open VideoStreaming
     @Binding var videoToStream: Video?  // directly set the video to stream
     @Environment(\.dismiss) private var dismiss
-    
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            
-            HStack {
-                Text(video.title)
-                    .font(.title3)
-                    .fontWeight(.bold)
-                Spacer()
-                // add number of new words later
-                Text(AppStrings.levelName(video.level))
-                    .font(.caption)
-                    .fontWeight(.medium)
-            }
-            .padding(.horizontal, 30)
-            .padding(.top, 20)
-            .padding(.bottom, 16)
-            
+        VStack(spacing: 0) {
+            header
+
             ScrollView {
-                VStack(spacing: 16) {
-                    ZStack {
-                        //fixed thumbnail size
-                        Rectangle()
-                            .fill(Color.clear)
-                            .frame(height: 80)
-                        
-                        HStack(alignment: .top) {
-                            //video thumbnail
-                            thumbnail
-                            
-                            Spacer().frame(width: 20)
-                            
-                            // Description text area
-                            Text(video.description)
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                    }// description area
-                    .frame(maxWidth: .infinity)
-                    .padding(12)
-                    .background(Color(.systemBackground).opacity(0.2))
-                    .cornerRadius(12)
-                    .overlay{
-                        RoundedRectangle(cornerRadius: 10)
-                            .stroke(.primary, lineWidth: 1)
-                    }
-                    
-                    //transcript
+                VStack(alignment: .leading, spacing: 20) {
+                    infoCard
                     if !video.dialogues.isEmpty {
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text(AppStrings.transcript)
-                                .font(.headline)
-                                .padding(.bottom, 20)
-                            
-                            ForEach(video.dialogues) { dialogue in
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(dialogue.originalText)
-                                        .font(.subheadline)
-                                        .foregroundColor(.primary)
-                                    Text(dialogue.translatedText)
-                                        .font(.caption)
-                                        .foregroundColor(.secondary)
-                                }
-                            }
-                        }
-                        .padding(16)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color(.systemBackground).opacity(0.5))
-                        .cornerRadius(12)
-                        .overlay{
-                            RoundedRectangle(cornerRadius: 10)
-                                .stroke(.primary, lineWidth: 1)
-                        }
+                        transcript
                     }
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 80)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 16)
             }
-            
-            VStack(spacing: 0) {
-                HStack {
-                    Spacer()
-                    Button {
-                        videoToStream = video  // Set immediately
-                        startStreaming = true
-                        dismiss()
-                    } label: {
-                        HStack(spacing: 4) {
-                            Text(AppStrings.start)
-                                .fontWeight(.semibold)
-                            Image(systemName: "chevron.right")
-                        }
-                        .foregroundColor(.tangerine)
-                    }
-                }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 15)
-            }
-            .background(.ultraThinMaterial)
-            .overlay(
-                Rectangle()
-                    .frame(height: 1)
-                    .foregroundColor(.primary),
-                alignment: .top
-            ) //line border
         }
-        .background(Color.sage.opacity(0.7))
+        .readableWidth()
+        // the button stays at the bottom while the transcript scrolls
+        .safeAreaInset(edge: .bottom) { startButton }
+        .presentationBackground(Color.screenBackground)  // white / dark grey
+        .presentationDragIndicator(.visible)
         .task { await VideoDurationCache.shared.load(for: video) }
+    }
+
+    private var header: some View {
+        HStack(spacing: 12) {
+            Text(video.title)
+                .font(.largeTitle)
+                .lineLimit(2)
+                .minimumScaleFactor(0.7)
+            Spacer()
+            DifficultyTag(level: video.level, isLarge: true)
+        }
+        .padding(.horizontal, 19)
+        .padding(.top, 30)
+        .padding(.bottom, 14)
+    }
+
+    /// Dark card: thumbnail on the left, description and counts on the right.
+    /// Slate is the same in light and dark mode, so its text is always white.
+    private var infoCard: some View {
+        HStack(alignment: .top, spacing: 14) {
+            thumbnail
+
+            VStack(alignment: .leading, spacing: 14) {
+                Text(video.description)
+                    .font(.subheadline.weight(.light))
+                Text(video.detailText)
+                    .font(.footnote.weight(.light))
+                    .opacity(0.9)
+            }
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 17)
+        .background(Color.slate, in: .rect(cornerRadius: 20))
+        .overlay(RoundedRectangle(cornerRadius: 20).stroke(.black, lineWidth: 1))
     }
 
     private var thumbnail: some View {
         VideoThumbnail(video: video)
-            .frame(width: 130, height: 80)
-            .clipShape(.rect(cornerRadius: 8))
+            .frame(width: 145, height: 84)
+            .clipShape(.rect(cornerRadius: 10))
+            // same soft edge as the thumbnail on the Home card
+            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(.white.opacity(0.3), lineWidth: 2))
             .overlay(alignment: .bottomTrailing) {
                 DurationBadge(video: video)
-                    .padding(.bottom, 6)
+                    .padding(4)
             }
+    }
+
+    private var transcript: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            Text(AppStrings.transcript)
+                .font(.title3.weight(.semibold))
+                .padding(.bottom, 14)
+
+            ForEach(video.dialogues) { dialogue in
+                VStack(alignment: .leading) {
+                    Text(dialogue.originalText)
+                    Text(dialogue.translatedText)
+                }
+                .font(.subheadline.weight(.light))
+            }
+        }
+        .padding(.horizontal, 16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var startButton: some View {
+        Button {
+            videoToStream = video  // Set immediately
+            startStreaming = true
+            dismiss()
+        } label: {
+            HStack(spacing: 20) {
+                Text(AppStrings.start)
+                Image(systemName: "arrow.forward")  // flips for Arabic
+            }
+            .font(.title3.weight(.semibold))
+            .foregroundStyle(.black)  // readable on yellow in both modes
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(Color.appAccent, in: .rect(cornerRadius: 20))
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, 35)
+        .padding(.vertical, 12)
+        .readableWidth(500)
+        .background(Color.screenBackground)
     }
 }
 

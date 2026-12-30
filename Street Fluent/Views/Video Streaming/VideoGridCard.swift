@@ -13,7 +13,7 @@ struct VideoGridCard: View {
                 .font(.subheadline.weight(.semibold))
                 .lineLimit(1)
 
-            Text(item.detailText)
+            Text(item.video.detailText)
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)

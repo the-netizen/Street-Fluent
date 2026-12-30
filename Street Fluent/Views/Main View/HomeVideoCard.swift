@@ -15,7 +15,7 @@ struct HomeVideoCard: View {
                     .lineLimit(2)
 
                 HStack {
-                    Text(item.detailText)
+                    Text(item.video.detailText)
                         .font(.subheadline.weight(.light))
 
                     Spacer()
@@ -43,21 +43,6 @@ struct HomeVideoCard: View {
             }
             .padding(.top, 14)
             .frame(maxWidth: .infinity)
-    }
-}
-
-/// Pill-shaped tag showing the video's difficulty level.
-struct DifficultyTag: View {
-    let level: ProficiencyLevel
-
-    var body: some View {
-        Text(AppStrings.levelName(level))
-            .font(.caption2.weight(.medium))
-            .foregroundStyle(Color.primary)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 3)
-            .background(Color.sage, in: Capsule())
-            .overlay(Capsule().strokeBorder(.white.opacity(0.2), lineWidth: 0.5))
     }
 }
 

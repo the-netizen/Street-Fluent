@@ -21,11 +21,6 @@ struct HomeVideoItem: Identifiable {
         case .finished: return 1
         }
     }
-
-    /// Always shows sentence and word counts, matching the Figma design.
-    var detailText: String {
-        AppStrings.sentencesAndWords(sentences: video.dialogues.count, words: video.wordCount)
-    }
 }
 
 extension HomeVideoItem {
@@ -38,6 +33,13 @@ extension HomeVideoItem {
         self.init(video: video, status: record.isFinished
             ? .finished
             : .inProgress(done: record.dialogueIndex, total: record.dialogueCount))
+    }
+}
+
+extension Video {
+    /// "19 Sentences · 45 words", shown on the video cards and the description sheet.
+    var detailText: String {
+        AppStrings.sentencesAndWords(sentences: dialogues.count, words: wordCount)
     }
 }
 

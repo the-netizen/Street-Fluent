@@ -30,3 +30,20 @@ extension View {
             .overlay(RoundedRectangle(cornerRadius: 20).stroke(border, lineWidth: lineWidth))
     }
 }
+
+/// Tag showing a video's difficulty level. Used on the Home card and the Videos
+/// grid card, and in its large size on the video description sheet.
+struct DifficultyTag: View {
+    let level: ProficiencyLevel
+    var isLarge = false
+
+    var body: some View {
+        Text(AppStrings.levelName(level))
+            .font(isLarge ? .subheadline : .caption2.weight(.medium))
+            .foregroundStyle(Color.primary)
+            .padding(.horizontal, 10)
+            .padding(.vertical, isLarge ? 4 : 3)
+            .background(Color.sage, in: .rect(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(.white.opacity(0.2), lineWidth: 0.5))
+    }
+}
