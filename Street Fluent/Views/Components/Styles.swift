@@ -14,6 +14,9 @@ extension Color {
         $0.userInterfaceStyle == .dark ? UIColor.white.withAlphaComponent(0.25) : .black
     })
 
+    /// Olive tint of a writing tool that is switched on.
+    static let toolOn = Color(red: 0.70, green: 0.67, blue: 0.53)
+
     /// Green of the sentences already played in the progress bar.
     static let segmentDone = Color(red: 0.67, green: 0.78, blue: 0.59)
 }

@@ -87,5 +87,8 @@
     "profile.comingSoon": "Profile is coming soon",
     "a11y.pen": "Pen",
     "a11y.eraser": "Eraser",
+    "a11y.undo": "Undo",
+    "a11y.redo": "Redo",
+    "a11y.tracingGuide": "Tracing guide",
     "videos.searchPlaceholder": "Search videos, topics..."
 }

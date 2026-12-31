@@ -87,5 +87,8 @@
     "profile.comingSoon": "الملف الشخصي قريبًا",
     "a11y.pen": "القلم",
     "a11y.eraser": "الممحاة",
+    "a11y.undo": "تراجع",
+    "a11y.redo": "إعادة",
+    "a11y.tracingGuide": "دليل التتبع",
     "videos.searchPlaceholder": "ابحث عن فيديوهات ومواضيع…"
 }

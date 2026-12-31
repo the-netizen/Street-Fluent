@@ -34,6 +34,9 @@ enum AppStrings {
 
     static var pen: String    { L.string(for: "a11y.pen") }
     static var eraser: String { L.string(for: "a11y.eraser") }
+    static var undo: String         { L.string(for: "a11y.undo") }
+    static var redo: String         { L.string(for: "a11y.redo") }
+    static var tracingGuide: String { L.string(for: "a11y.tracingGuide") }
 
     // MARK: - Videos
 

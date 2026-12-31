@@ -87,5 +87,8 @@
     "profile.comingSoon": "个人资料即将推出",
     "a11y.pen": "画笔",
     "a11y.eraser": "橡皮擦",
+    "a11y.undo": "撤销",
+    "a11y.redo": "重做",
+    "a11y.tracingGuide": "描红",
     "videos.searchPlaceholder": "搜索视频、主题…"
 }

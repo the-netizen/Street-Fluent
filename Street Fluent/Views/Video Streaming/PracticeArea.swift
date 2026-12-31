@@ -174,59 +174,61 @@ struct PracticeArea: View {
 
     // ----- Writing area (PencilKit)
 
+    /// The canvas on top, the five tools in a row underneath.
     private var writingArea: some View {
-        ZStack {
-            if viewModel.showTracingGuide, let word = viewModel.currentWord {
-                GeometryReader { geo in
-                    Text(word.word)
-                        .font(.system(size: min(geo.size.width, geo.size.height) * 0.55))
-                        .foregroundColor(Color.gray.opacity(0.5))
-                        .allowsHitTesting(false)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        VStack(spacing: 0) {
+            ZStack {
+                tracingGuide
+                if let word = viewModel.currentWord {
+                    WritingCanvas(wordId: word.id, canvasView: practiceCanvasView,
+                                  ink: colorScheme == .dark ? .white : .black,
+                                  isErasing: isErasing)
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            if let word = viewModel.currentWord {
-                WritingCanvas(wordId: word.id, canvasView: practiceCanvasView,
-                              ink: colorScheme == .dark ? .white : .black,
-                              isErasing: isErasing)
-            }
-
-            VStack {
-                HStack(alignment: .top) {
-                    Spacer()
-
-                    Button { viewModel.showTracingGuide.toggle() } label: {
-                        Image(systemName: viewModel.showTracingGuide ? "eye.slash" : "eye")
-                            .foregroundStyle(.secondary)
-                    }
-
-                    Button { practiceCanvasView.undoManager?.undo() } label: {
-                        Image(systemName: "arrow.uturn.backward")
-                            .foregroundStyle(.secondary)
-                    }
-
-                    Button { practiceCanvasView.undoManager?.redo() } label: {
-                        Image(systemName: "arrow.uturn.forward")
-                            .foregroundStyle(.secondary)
-                    }
-
-                    PenEraserToggle(isErasing: $isErasing, size: 36)
-                }
-                .font(.title3)
-                .padding(.horizontal, 10)
-                .padding(.top, 6)
-
-                Spacer()
-
-                // Done: keep this attempt and move to the next word
-                HStack {
-                    Spacer()
-                    DoneButton(size: 44, action: saveAndContinue)
-                        .padding(10)
-                }
-            }
+            writingTools
         }
+    }
+
+    /// The current word, large and faint, to write over.
+    @ViewBuilder private var tracingGuide: some View {
+        if viewModel.showTracingGuide, let word = viewModel.currentWord {
+            GeometryReader { geo in
+                Text(word.word)
+                    .font(.system(size: min(geo.size.width, geo.size.height) * 0.6, weight: .bold))
+                    .foregroundStyle(Color.primary.opacity(0.1))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.2)   // long words shrink to fit
+                    .padding(.horizontal, 16)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .allowsHitTesting(false)           // touches go to the canvas
+        }
+    }
+
+    private var writingTools: some View {
+        HStack(spacing: 14) {
+            ToolButton(icon: "eye", label: AppStrings.tracingGuide,
+                       isOn: viewModel.showTracingGuide) {
+                viewModel.showTracingGuide.toggle()
+            }
+            ToolButton(icon: "arrow.uturn.backward", label: AppStrings.undo) {
+                practiceCanvasView.undoManager?.undo()
+            }
+            ToolButton(icon: "arrow.uturn.forward", label: AppStrings.redo) {
+                practiceCanvasView.undoManager?.redo()
+            }
+            // highlighted = erasing, tap again to go back to the pen
+            ToolButton(icon: "eraser", label: AppStrings.eraser, isOn: isErasing) {
+                isErasing.toggle()
+            }
+            // Done: keep this attempt and move to the next word
+            ToolButton(icon: "checkmark", label: AppStrings.done,
+                       fill: .appAccent, iconColor: .black, action: saveAndContinue)
+        }
+        .padding(.horizontal, 14)
+        .padding(.bottom, 20)
     }
 
     private func saveAndContinue() {

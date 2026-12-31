@@ -112,3 +112,28 @@ struct DoneButton: View {
         .accessibilityLabel(AppStrings.done)
     }
 }
+
+/// Rounded square button under the streaming screen's canvas.
+/// `isOn` tints it, so you can see that a tool is switched on.
+struct ToolButton: View {
+    let icon: String
+    let label: String                          // read out by VoiceOver
+    var isOn = false
+    var fill: Color = .slate.opacity(0.5)
+    var iconColor: Color = .primary
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .font(.title3.weight(.medium))
+                .foregroundStyle(iconColor)
+                .frame(maxWidth: 55)
+                .frame(height: 55)
+                .background(isOn ? Color.toolOn : fill, in: .rect(cornerRadius: 16))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}
