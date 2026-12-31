@@ -12,9 +12,7 @@ struct PracticeArea: View {
     var body: some View {
         VStack(spacing: 0) {
             controlBar
-            Rectangle()
-                .fill(Color(.systemBackground).opacity(0.8))
-                .frame(height: 3)
+            Divider().overlay(Color.outline)
 
             // Fixed-height content zone — both modes occupy the same space
             // so the practice area never grows/shrinks when switching modes
@@ -29,135 +27,144 @@ struct PracticeArea: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .frame(maxWidth: .infinity)
-        .background(.road)
-        .clipShape(RoundedRectangle(cornerRadius: 20))
-        .overlay(
-            RoundedRectangle(cornerRadius: 20)
-                .stroke(Color(.systemBackground), lineWidth: 3)
-        )
+        .clipShape(.rect(cornerRadius: 20))
+        .cardSurface(border: .outline, lineWidth: 2)
         .padding(.horizontal, 16)
-        .padding(.top, 20)
+        .padding(.top, 15)
+        .padding(.bottom, 8)
     }
 
     private var controlBar: some View {
         HStack {
             //back
             Button { viewModel.goBack() } label: {
-                Image(systemName: "backward.fill")
+                Image(systemName: "backward")
             }
 
             Spacer()
-            
+
             //pause
             Button { viewModel.togglePlayPause() } label: {
-                Image(systemName: viewModel.isPlaying ? "pause.fill" : "play.fill")
+                Image(systemName: viewModel.isPlaying ? "pause" : "play")
             }
 
             Spacer()
-            
+
             //forward
             Button { viewModel.goForward() } label: {
-                Image(systemName: "forward.fill")
+                Image(systemName: "forward")
             }
         }
-        .font(.title3)
-        .foregroundStyle(Color(.systemBackground))
-        .padding(.horizontal, 20)
-        .padding(.vertical, 10)
+        .font(.title2)
+        .foregroundStyle(.primary)
+        .padding(.horizontal, 42)
+        .frame(height: 48)
     }
 
-    // ----- Speaking area
+    // ----- Speaking area: mic -> live waveform -> score
 
-    private var speakingArea: some View {
-        VStack {
-            if viewModel.recordingState == .idle {
-                micButton
-            } else {
-                recordingPlayback
-            }
-
+    @ViewBuilder private var speakingArea: some View {
+        switch viewModel.recordingState {
+        case .idle:      micButton
+        case .recording: liveWaveform
+        case .finished:  result
         }
     }
 
     private var micButton: some View {
         Button { viewModel.toggleRecording() } label: {
-            Image(systemName: viewModel.recordingState == .recording ? "stop.circle.fill" : "mic.fill")
-                .font(.system(size: 80))
-                .foregroundColor(.tangerine)
+            Image(systemName: "mic")
+                .font(.system(size: 56))
+                .foregroundStyle(.black)
+                .frame(width: 125, height: 125)
+                .background(Color.appAccent, in: Circle())
+                .shadow(color: .appAccent.opacity(0.7), radius: 6)   // soft glow
         }
+        .buttonStyle(.plain)
         .disabled(!viewModel.isVideoPaused)
         .opacity(viewModel.isVideoPaused ? 1 : 0.3)
     }
 
-    private var recordingPlayback: some View {
-        VStack(spacing: 8) {
-            // Score
-                if let score = viewModel.currentDialogueScore {
-                    Text("\(score)%")
-                        .font(.title2)
-                        .fontWeight(.bold)
-                        .foregroundColor(.tangerine)
-                } else {
-                    // Reserve height while score evaluate
-                    Text(" ").font(.title2)
-                }
+    /// Tap the waveform to stop recording.
+    private var liveWaveform: some View {
+        Waveform(levels: viewModel.audioLevels,
+                 isRecording: true,
+                 playbackProgress: 0,
+                 onTap: { viewModel.stopRecording() })
+            .frame(height: 150)
+            .padding(.horizontal, 8)
+    }
+
+    /// Score, playback, feedback, then Retry and Next.
+    private var result: some View {
+        VStack(spacing: 0) {
+            // a space keeps the height while the score is being worked out
+            Text(viewModel.currentDialogueScore.map { "\($0)%" } ?? " ")
+                .font(.system(size: 50, weight: .bold))
+                .foregroundStyle(Color.appAccent)
+
+            Spacer()
+            playbackRow
             Spacer()
 
-            // Waveform + playback button
-            HStack {
-                if viewModel.recordingState == .finished {
-                    Button { viewModel.togglePlayback() } label: {
-                        Image(systemName: viewModel.isPlayingBack
-                              ? "pause.circle.fill"
-                              : "play.circle.fill")
-                            .font(.system(size: 50))
-                            .foregroundStyle(.tangerine)
-                    }
-                }
-
-                Spacer()
-
-                Waveform(
-                    levels: viewModel.audioLevels,
-                    isRecording: viewModel.recordingState == .recording,
-                    playbackProgress: viewModel.playbackProgress,
-                    onDrag: { progress in
-                        if viewModel.recordingState == .finished {
-                            viewModel.seekPlayback(to: progress)
-                        }
-                    },
-                    onTap: {
-                        if viewModel.recordingState == .recording {
-                            viewModel.stopRecording()
-                        } //stop rec on tap
-                    }
-                )
-            }//h
-            .frame(maxHeight: 200)
-            .padding(.horizontal, 20)
-            Spacer()
-            
             Text(feedbackText)
-                .font(.caption)
-                .foregroundStyle(Color(.systemBackground))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
-                .padding(.horizontal, 20)
-                .padding(.bottom, 20)
-            
-            
-        }
-        //reset button
-        .overlay(alignment: .topTrailing) {
-            if viewModel.recordingState == .finished {
-                Button { viewModel.resetRecording() } label: {
-                    Image(systemName: "arrow.counterclockwise")
-                        .font(.title3)
-                        .foregroundStyle(Color(.systemBackground).opacity(0.75))
-                        .padding(10)
+
+            Spacer()
+
+            HStack(spacing: 10) {
+                actionButton(AppStrings.retry, icon: "arrow.counterclockwise",
+                             fill: .slate.opacity(0.5), text: .primary) {
+                    viewModel.resetRecording()
+                }
+                actionButton(AppStrings.next, icon: "arrow.forward", iconLast: true,
+                             fill: .appAccent, text: .black) {
+                    viewModel.skipToNextDialogue()
                 }
             }
         }
+        .padding(20)
+    }
+
+    private var playbackRow: some View {
+        HStack(spacing: 18) {
+            Button { viewModel.togglePlayback() } label: {
+                Image(systemName: viewModel.isPlayingBack ? "pause" : "play")
+                    .font(.title)
+                    .foregroundStyle(.white)
+                    .frame(width: 73, height: 73)
+                    .background(Color.slate, in: Circle())
+            }
+            .buttonStyle(.plain)
+
+            // drag across it to jump around in the recording
+            Waveform(levels: viewModel.audioLevels,
+                     isRecording: false,
+                     playbackProgress: viewModel.playbackProgress,
+                     onDrag: { viewModel.seekPlayback(to: $0) },
+                     onTap: {})
+                .frame(maxWidth: 200)
+                .frame(height: 75)
+        }
+    }
+
+    private func actionButton(_ title: String, icon: String, iconLast: Bool = false,
+                              fill: Color, text: Color,
+                              action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 14) {
+                if !iconLast { Image(systemName: icon) }
+                Text(title)
+                if iconLast { Image(systemName: icon) }
+            }
+            .font(.headline)
+            .foregroundStyle(text)
+            .frame(maxWidth: 140, minHeight: 47)
+            .background(fill, in: .rect(cornerRadius: 20))
+        }
+        .buttonStyle(.plain)
     }
 
     private var feedbackText: String {
@@ -180,9 +187,8 @@ struct PracticeArea: View {
             }
 
             if let word = viewModel.currentWord {
-                // the road colour is dark in light mode and light in dark mode
                 WritingCanvas(wordId: word.id, canvasView: practiceCanvasView,
-                              ink: colorScheme == .dark ? .black : .white,
+                              ink: colorScheme == .dark ? .white : .black,
                               isErasing: isErasing)
             }
 
@@ -192,17 +198,17 @@ struct PracticeArea: View {
 
                     Button { viewModel.showTracingGuide.toggle() } label: {
                         Image(systemName: viewModel.showTracingGuide ? "eye.slash" : "eye")
-                            .foregroundStyle(Color(.systemBackground).opacity(0.75))
+                            .foregroundStyle(.secondary)
                     }
 
                     Button { practiceCanvasView.undoManager?.undo() } label: {
                         Image(systemName: "arrow.uturn.backward")
-                            .foregroundStyle(Color(.systemBackground).opacity(0.75))
+                            .foregroundStyle(.secondary)
                     }
 
                     Button { practiceCanvasView.undoManager?.redo() } label: {
                         Image(systemName: "arrow.uturn.forward")
-                            .foregroundStyle(Color(.systemBackground).opacity(0.75))
+                            .foregroundStyle(.secondary)
                     }
 
                     PenEraserToggle(isErasing: $isErasing, size: 36)
@@ -237,7 +243,7 @@ struct PracticeArea: View {
         Spacer()
         PracticeArea(viewModel: VideoViewModel(video: PreviewData.sampleVideo))
     }
-    .background(Color.bg)
+    .background(Color.screenBackground)
 }
 
 #Preview("After recording") {
@@ -249,5 +255,5 @@ struct PracticeArea: View {
         Spacer()
         PracticeArea(viewModel: vm)
     }
-    .background(Color.bg)
+    .background(Color.screenBackground)
 }

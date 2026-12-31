@@ -19,10 +19,20 @@ struct VocabularyView: View {
         viewModel.reviewWords(from: words)
     }
 
+    private func modeName(_ mode: VocabularyViewModel.Mode) -> String {
+        switch mode {
+        case .review:   return AppStrings.vocabReview
+        case .writing:  return AppStrings.vocabWriting
+        case .allWords: return AppStrings.vocabAllWords
+        }
+    }
+
     var body: some View {
         VStack(spacing: 8) {
             // Mode toggle
-            ModeToggle(selected: $viewModel.selectedMode)
+            ModeToggle(modes: VocabularyViewModel.Mode.allCases,
+                       selected: $viewModel.selectedMode,
+                       title: modeName)
                 .padding(.horizontal)
                 .padding(.top, 4)
 
@@ -118,44 +128,6 @@ struct StudyDeck<Card: View, Controls: View>: View {
 }
 
 // MARK: - Mode toggle
-
-/// Segmented pill toggle matching the Figma design: selected mode
-/// gets a dark capsule, others are plain text on a light background.
-struct ModeToggle: View {
-    @Binding var selected: VocabularyViewModel.Mode
-
-    var body: some View {
-        HStack(spacing: 0) {
-            ForEach(VocabularyViewModel.Mode.allCases, id: \.self) { mode in
-                Button {
-                    withAnimation(.easeInOut(duration: 0.2)) { selected = mode }
-                } label: {
-                    Text(localizedLabel(for: mode))
-                        .font(.subheadline.weight(selected == mode ? .semibold : .regular))
-                        .foregroundStyle(selected == mode ? .white : .primary)
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 8)
-                        .background {
-                            if selected == mode {
-                                Capsule().fill(Color.slate)
-                            }
-                        }
-                }
-                .buttonStyle(.plain)
-            }
-        }
-        .padding(4)
-        .background(Color(.systemGray6), in: Capsule())
-    }
-
-    private func localizedLabel(for mode: VocabularyViewModel.Mode) -> String {
-        switch mode {
-        case .review:   return AppStrings.vocabReview
-        case .writing:  return AppStrings.vocabWriting
-        case .allWords: return AppStrings.vocabAllWords
-        }
-    }
-}
 
 #Preview {
     VocabularyView()

@@ -53,8 +53,8 @@ struct DictionaryPopup: View {
                     }
                     ForEach(definitions, id: \.self) {definition in
                         Text(definition)
-                            .font(.caption2)
-                            .foregroundStyle(.primary)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -80,14 +80,12 @@ struct DictionaryPopup: View {
             .disabled(definitions.isEmpty && isLoading)   // wait for a definition
 
         }//h
-        .background(Color.sage)
-        .clipShape(RoundedRectangle(cornerRadius: 20))
-        .overlay(
-            RoundedRectangle(cornerRadius: 20)
-                .stroke(Color.primary, lineWidth: 2)
-        )//border
-        .padding(.horizontal, 8)
-        .frame(width: 300)
+        // solid card underneath, so the translation behind doesn't show through
+        .background(Color.sage.opacity(0.6))
+        .clipShape(.rect(cornerRadius: 20))
+        .cardSurface(border: .outline, lineWidth: 2)
+        .padding(.horizontal, 16)
+        .frame(maxWidth: 370)
         .task(id: word.id) { await loadDetails() }
     }
 

@@ -6,6 +6,13 @@ struct VideoStreaming: View {
     @State private var viewModel: VideoViewModel
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
+    @State private var screenWidth: CGFloat = 0
+
+    /// The row minus the back button on the left and the same space on the right,
+    /// so the toggle stays centred. Capped so it isn't stretched across an iPad.
+    private var toggleWidth: CGFloat {
+        min(max(screenWidth - 128, 220), 420)
+    }
     
     /// `startIndex` is the dialogue to resume from (0 = the beginning)
     init(video: Video, startIndex: Int = 0) {
@@ -26,26 +33,28 @@ struct VideoStreaming: View {
                     PracticeArea(viewModel: viewModel)
                 }
             }
-            .background(Color.bg)
+            .background(Color.screenBackground)
             
             //score card when video finished
             if viewModel.showScoreCard {
                 ScoreCardOverlay(viewModel: viewModel, video: video)
             }
         }//z
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { screenWidth = $0 }
         .toolbar(.hidden, for: .tabBar)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarRole(.editor)   // back button shows just the chevron
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                // tap to switch between speaking nd writing
-                Button {
-                    viewModel.toggleMode()
-                } label: {
-                    // icon changes based on current mode
-                    Image(systemName: viewModel.mode == .speaking ? "pencil" : "mic.fill")
-                }
+            ToolbarItem(placement: .principal) {
+                ModeToggle(modes: [.speaking, .writing],
+                           selected: $viewModel.mode,
+                           title: { $0 == .speaking ? AppStrings.speaking : AppStrings.vocabWriting },
+                           icon: { $0 == .speaking ? "mic" : "pencil.line" },
+                           unselectedColor: .secondary,
+                           fillsWidth: true)
+                    .frame(width: toggleWidth)
             }
-        }//toolbar
+        }
         .onAppear { viewModel.setupPlayer() }
         .onDisappear {
             viewModel.saveProgress(in: modelContext) // so Home can offer "Resume"

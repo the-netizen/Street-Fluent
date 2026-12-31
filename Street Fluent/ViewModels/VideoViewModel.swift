@@ -12,10 +12,6 @@ class VideoViewModel {
     var currentDialogueIndex = 0
     private var isSeekingManually = false
 
-    // Progress bar
-    var currentTime: TimeInterval = 0
-    var videoDuration: TimeInterval = 0
-
     var mode: LearningMode = .speaking
     var recordingState: RecordingState = .idle
 
@@ -39,7 +35,6 @@ class VideoViewModel {
     private var boundaryObserver: Any?
     private var periodicObserver: Any?
     private var statusObserver: NSKeyValueObservation?
-    private var durationObserver: NSKeyValueObservation?
     private var audioRecorder: AVAudioRecorder?
     private var audioLevelsTimer: Timer?
     private var audioRecordingURL: URL {
@@ -97,13 +92,6 @@ class VideoViewModel {
                 if wasBuffering, item.status == .readyToPlay {
                     self?.startFromSavedPosition()
                 }
-            }
-        }
-
-        durationObserver = item.observe(\.duration, options: [.new]) { [weak self] item, _ in
-            DispatchQueue.main.async {
-                let d = item.duration.seconds
-                if d.isFinite && d > 0 { self?.videoDuration = d }
             }
         }
 
@@ -168,7 +156,6 @@ class VideoViewModel {
             queue: .main
         ) { [weak self] time in
             guard let self else { return }
-            self.currentTime = time.seconds
             self.updateDialogueForTime(time.seconds)
         }
     }
@@ -196,10 +183,6 @@ class VideoViewModel {
     }
 
     // ----- What the practice buttons do
-
-    func toggleMode() {
-        mode = mode == .speaking ? .writing : .speaking
-    }
 
     /// Back / forward step by sentence when speaking, by word when writing.
     func goBack() {
@@ -301,7 +284,6 @@ class VideoViewModel {
         if let boundaryObserver { player?.removeTimeObserver(boundaryObserver) }
         if let periodicObserver { player?.removeTimeObserver(periodicObserver) }
         statusObserver?.invalidate(); statusObserver = nil
-        durationObserver?.invalidate(); durationObserver = nil
         NotificationCenter.default.removeObserver(self)
         player?.pause()
         player = nil

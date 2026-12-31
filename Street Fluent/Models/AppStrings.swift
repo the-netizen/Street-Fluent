@@ -70,6 +70,8 @@ enum AppStrings {
     static var start: String      { L.string(for: "video.start") }
     static var retry: String      { L.string(for: "video.retry") }
     static var transcript: String { L.string(for: "video.transcript") }
+    static var speaking: String   { L.string(for: "video.speaking") }
+    static var next: String       { L.string(for: "video.next") }
 
     // MARK: - Filters
 

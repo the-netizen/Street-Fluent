@@ -16,6 +16,8 @@
     "video.start": "Start session",
     "video.retry": "Retry",
     "video.transcript": "Transcript",
+    "video.speaking": "Speaking",
+    "video.next": "Next",
 
     "filter.all": "All",
 

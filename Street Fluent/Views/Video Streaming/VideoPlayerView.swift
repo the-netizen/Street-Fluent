@@ -27,12 +27,13 @@ struct VideoPlayerView: View {
                     }
             }
 
-            // Non-interactive progress bar
-            DialogueProgressBar(viewModel: viewModel)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
+            Divider().overlay(Color.outline)
 
-            Rectangle().fill(.primary).frame(height: 1)
+            // one segment per sentence
+            DialogueProgressBar(viewModel: viewModel)
+                .padding(10)
+
+            Divider().overlay(Color.outline)
             
             // Subtitle row
             HStack(spacing: 4) {
@@ -42,97 +43,87 @@ struct VideoPlayerView: View {
                     } label: {
                         Text(word.word)
                             .font(.title3)
-                            .foregroundColor(.primary)
-                            .background(
-                                RoundedRectangle(cornerRadius: 4)
-                                    .fill(
-                                        viewModel.mode == .writing && index == viewModel.currentWordsIndex
-                                        ? Color.tangerine.opacity(0.4)
-                                        : Color.clear
-                                    )
-                            )
+                            .kerning(1)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                            .foregroundStyle(.primary)
+                            .background(highlight(for: word, at: index),
+                                        in: .rect(cornerRadius: 5))
                     }
                     .buttonStyle(.plain)
                 }
             }
             .frame(maxWidth: .infinity)
             .padding(.horizontal, 5)
-            .padding(.top, 10)
+            .padding(.top, 18)
             
             // Translation row / dictionary popup
             ZStack(alignment: .center) {
                 Text(viewModel.currentTranslation)
-                    .font(.caption)
+                    .font(.subheadline)
                     .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
                     .padding(10)
                 
                 if let word = viewModel.selectedWord {
                     DictionaryPopup(word: word)
                     .id(word.id)
-                    .frame(height: 50)
+                    .frame(height: 59)
                 }
             }
-            .frame(height: 60)
+            .frame(height: 68)
             .padding(.top, 4)
-            .padding(.bottom, 9)
+            .padding(.bottom, 10)
             .contentShape(Rectangle())
             .onTapGesture {
                 viewModel.selectedWord = nil
             }
                 
         }
-        .background(Color(.systemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 20))
-        .overlay(
-            RoundedRectangle(cornerRadius: 20)
-                .stroke(Color(.systemBackground), lineWidth: 3)
-        )
+        .clipShape(.rect(cornerRadius: 20))   // rounds the video's top corners
+        .cardSurface(border: .outline, lineWidth: 2)
         .padding(.horizontal, 16)
+    }
+
+    /// Green behind the word whose popup is open, yellow behind the word being written.
+    private func highlight(for word: Vocabulary, at index: Int) -> Color {
+        if viewModel.selectedWord?.id == word.id { return .sage.opacity(0.5) }
+        if viewModel.mode == .writing && index == viewModel.currentWordsIndex {
+            return .appAccent.opacity(0.4)
+        }
+        return .clear
     }
 }
 
+/// One capsule per sentence, as wide as the sentence is long:
+/// green = played, yellow = current, grey = still to come.
 struct DialogueProgressBar: View {
     var viewModel: VideoViewModel
 
+    private let spacing: CGFloat = 2
+
     var body: some View {
         GeometryReader { geo in
-            let totalWidth = geo.size.width
-            let duration = viewModel.videoDuration
-            let current = viewModel.currentTime
+            let dialogues = viewModel.video.dialogues
+            let total = dialogues.reduce(0) { $0 + $1.endTime - $1.startTime }
+            let free = max(geo.size.width - spacing * CGFloat(max(dialogues.count - 1, 0)), 0)
 
-            ZStack(alignment: .leading) {
-                // Track background
-                RoundedRectangle(cornerRadius: 3)
-                    .fill(Color.primary.opacity(0.15))
-                    .frame(height: 4)
+            HStack(spacing: spacing) {
+                ForEach(Array(dialogues.enumerated()), id: \.offset) { index, dialogue in
+                    let share = total > 0 ? (dialogue.endTime - dialogue.startTime) / total : 0
 
-                // Dialogue segment markers
-                if duration > 0 {
-                    ForEach(Array(viewModel.video.dialogues.enumerated()), id: \.offset) { index, dialogue in
-                        let segStart = CGFloat(dialogue.startTime / duration) * totalWidth
-                        let segWidth = CGFloat((dialogue.endTime - dialogue.startTime) / duration) * totalWidth
-                        let isActive = index == viewModel.currentDialogueIndex
-
-                        RoundedRectangle(cornerRadius: 2)
-                            .fill(isActive ? Color.tangerine : Color.tangerine.opacity(0.3))
-                            .frame(width: max(segWidth - 2, 2), height: isActive ? 6 : 4)
-                            .offset(x: segStart + 1) // +1 for a 1pt gap between segments
-                            .animation(.easeInOut(duration: 0.15), value: isActive)
-                    }
-                }
-
-                // Playhead |
-                if duration > 0 {
-                    let playheadX = CGFloat(current / duration) * totalWidth
-                    RoundedRectangle(cornerRadius: 1)
-                        .fill(Color.white)
-                        .frame(width: 2, height: 10)
-                        .offset(x: playheadX - 1)
+                    Capsule()
+                        .fill(color(at: index))
+                        .frame(width: free * share)
                 }
             }
-            .frame(height: 10) // change hardcoding
         }
-        .frame(height: 10)
+        .frame(height: 6)
+    }
+
+    private func color(at index: Int) -> Color {
+        if index == viewModel.currentDialogueIndex { return .appAccent }
+        return index < viewModel.currentDialogueIndex ? .segmentDone : .primary.opacity(0.1)
     }
 }
 
